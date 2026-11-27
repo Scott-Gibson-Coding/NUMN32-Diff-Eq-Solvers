@@ -17,7 +17,7 @@ from bvp import *
 def y_sin_cos(x):
     # Sample real solution of `y` using sin and cos
     return 4*np.sin(x/2) + 2*np.cos(x)
-def f_sin_cos(x):
+def y_sin_cos_pp(x):
     # Sin/Cos second derivative
     return -1 * np.sin(x/2) - 2*np.cos(x)
 
@@ -28,14 +28,14 @@ def test_bvp_hom_dirichlet():
     Test that homogenous dirichlet conditions can approximate a known function.
     """
 
-    y, f = y_sin_cos, f_sin_cos
+    y, ypp = y_sin_cos, y_sin_cos_pp
 
     L = 2*np.pi
     N = 50
     bc_left = Dirichlet(2)
     bc_right = Dirichlet(2)
     dx, grid, A, BCcorr = FDMd2dx2(L, bc_left, bc_right, N)
-    RHS = dx**2 * f(grid) - BCcorr
+    RHS = dx**2 * ypp(grid) - BCcorr
     u = sparse_spla.spsolve(A, RHS)
 
     fig, ax = setup_plot(
@@ -65,7 +65,7 @@ def test_bvp_hom_dirichlet_convergence():
     Test that homogenous dirichlet conditions have error convergence of O(h^2)
     """
 
-    y, f = y_sin_cos, f_sin_cos
+    y, ypp = y_sin_cos, y_sin_cos_pp
 
     fig, ax = setup_plot(
         title="Sin/Cos - Homogenous Dirichlet - Global Error",
@@ -83,7 +83,7 @@ def test_bvp_hom_dirichlet_convergence():
     for N in Ns:
         # Solve using FDM
         dx, grid, A, BCcorr = FDMd2dx2(L, bc_left, bc_right, N)
-        RHS = dx**2 * f(grid) - BCcorr
+        RHS = dx**2 * ypp(grid) - BCcorr
         u = sparse_spla.spsolve(A, RHS)
 
         # Real solution
@@ -111,7 +111,7 @@ def test_bvp_mixed_dir_neu():
     Test that mixed dirichlet (left) neumann (right) conditions can approximate a known function.
     """
 
-    y, f = y_sin_cos, f_sin_cos
+    y, ypp = y_sin_cos, y_sin_cos_pp
 
     L = 2*np.pi
     N = 50
@@ -129,7 +129,7 @@ def test_bvp_mixed_dir_neu():
 
     # Solve with Neumann (right)
     dx, grid, A, BCcorr = FDMd2dx2(L, Dirichlet(2), Neumann(-2), N)
-    RHS = dx**2 * f(grid) - BCcorr
+    RHS = dx**2 * ypp(grid) - BCcorr
     u = sparse_spla.spsolve(A, RHS)
 
     ax.plot(
@@ -139,7 +139,7 @@ def test_bvp_mixed_dir_neu():
 
     # Solve with Neumann (left)
     dx, grid, A, BCcorr = FDMd2dx2(L, Neumann(2), Dirichlet(2), N)
-    RHS = dx**2 * f(grid) - BCcorr
+    RHS = dx**2 * ypp(grid) - BCcorr
     u = sparse_spla.spsolve(A, RHS)
 
     ax.plot(
@@ -158,7 +158,7 @@ def test_bvp_mixed_dir_neu_convergence():
     Graph 2: Plot error from mixed neu-dir conditions (left/right)
     """
 
-    y, f = y_sin_cos, f_sin_cos
+    y, ypp = y_sin_cos, y_sin_cos_pp
 
     fig, ax = setup_plot(
         title="Sin/Cos - Mixed Dirichlet/Neumann - Global Error",
@@ -178,7 +178,7 @@ def test_bvp_mixed_dir_neu_convergence():
     for N in Ns:
         # Solve Dir-Neu using FDM
         dx, grid, A, BCcorr = FDMd2dx2(L, Dirichlet(2), Neumann(-2), N)
-        RHS = dx**2 * f(grid) - BCcorr
+        RHS = dx**2 * ypp(grid) - BCcorr
         u_neu_right = sparse_spla.spsolve(A, RHS)
 
         # Compute global error (RMS)
@@ -188,7 +188,7 @@ def test_bvp_mixed_dir_neu_convergence():
 
         # Solve Neu-Dir using FDM
         dx, grid, A, BCcorr = FDMd2dx2(L, Neumann(2), Dirichlet(2), N)
-        RHS = dx**2 * f(grid) - BCcorr
+        RHS = dx**2 * ypp(grid) - BCcorr
         u_neu_left = sparse_spla.spsolve(A, RHS)
 
         # Compute global error (RMS)
