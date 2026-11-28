@@ -221,14 +221,15 @@ def test_beam_equation():
 
     N = 999
 
-    fig, axes = plt.subplots(2, 2)
-
     grid, M, Mu = solve_beam(N, L, E, I, q)
 
-    fig.suptitle(f"Mu center deflection: {Mu[(N+1)//2]*1000:.8f} mm", fontsize=16)
+    fig, ax = setup_plot(
+        title=f"Mu center deflection: {Mu[(N+1)//2]*1000:.8f} mm",
+        xlabel=f"x (m)",
+        ylabel=f"Deflection (mm)",
+    )
 
-    axes[0,0].plot(grid, M, color="red")
-    axes[0,1].plot(grid, Mu, color="green")
-    i = E*I(grid)
-    axes[1,0].plot(grid, i, color="orange")
+    # Scale M by 1000 to plot y in millimeters
+    ax.plot(grid, Mu*1000, color="green")
+
     plt.show()
