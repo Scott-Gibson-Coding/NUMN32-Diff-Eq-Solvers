@@ -21,6 +21,8 @@ def y_sin_cos_pp(x):
     # Sin/Cos second derivative
     return -1 * np.sin(x/2) - 2*np.cos(x)
 
+### Simple Linear 2 point Boundary Value Problem
+
 def test_bvp_hom_dirichlet():
     """
     ## Scenario
@@ -206,4 +208,27 @@ def test_bvp_mixed_dir_neu_convergence():
     ax.loglog(neu_dir_hs, ref_line, "--", label="$\mathcal{O}(\mu^2)$", color="orange")
 
     ax.legend(loc="upper right")
+    plt.show()
+
+
+### The Beam Equation
+
+def test_beam_equation():
+    L = 10
+    E = 1.9e11
+    I = lambda x: 0.001 * (3 - 2*(np.cos(np.pi*x/L)**12))
+    q = lambda _: -50_000
+
+    N = 999
+
+    fig, axes = plt.subplots(2, 2)
+
+    grid, M, Mu = solve_beam(N, L, E, I, q)
+
+    fig.suptitle(f"Mu center deflection: {Mu[(N+1)//2]*1000:.8f} mm", fontsize=16)
+
+    axes[0,0].plot(grid, M, color="red")
+    axes[0,1].plot(grid, Mu, color="green")
+    i = E*I(grid)
+    axes[1,0].plot(grid, i, color="orange")
     plt.show()

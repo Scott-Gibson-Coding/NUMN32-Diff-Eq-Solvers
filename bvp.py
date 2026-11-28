@@ -102,11 +102,13 @@ class Robin(BC):
         self.b = b
 
 
-### 
+### Finite Difference Method Construction
 
 def FDMd2dx2(L: float, BCleft: BC, BCright: BC, N: int = 100):
     """
-    Compute the Finite Difference Method (FDM) discretization
+    Compute the Finite Difference Method (FDM) discretization.
+
+    d2dx2: d^2/dx^2
 
     `u |--> Au + BCcorr`
 
@@ -153,3 +155,55 @@ def FDMd2dx2(L: float, BCleft: BC, BCright: BC, N: int = 100):
     BCright.update(dx, A, BCcorr, "right")
 
     return dx, grid, A, BCcorr
+
+### Beam Equation Solver
+
+def solve_beam(
+        N: int, 
+        L: float, 
+        E: float,
+        I: float = lambda x: 0,
+        q: function = lambda x: 0,
+    ):
+    """
+    Solves the Beam Equation using finite differences, assumes Dirichlet conditions
+    0 at both ends of the beam, simulating that the beam is supported at both ends.
+
+    M'' = q(x)
+    μ'' = M(x)/(EI)
+
+    Inputs:
+        N: int Discretization intervals
+        L: float Length of beam (m)
+        E: float Elasticity constant (N/m^2)
+        I: function Moment of inertia, takes x as input, returns value (m^4)
+        q: function Load density function, takes x as input, returns value (N/m)
+
+    Outputs:
+        grid: np.array (N,) Grid returned by the FDM setup method
+        M: np.array (N,) Solution of M for each grid point.
+        μ: np.array (N,) Solution of μ for each grid point.
+    """
+
+    def M_pp(x):
+        return q(x)
+    def Mu_pp(M, x):
+        return M / (E * I(x))
+
+    # Note: FDM setup shared between both methods
+    D0 = Dirichlet(0)
+    dx, grid, A, BCcorr = FDMd2dx2(L, D0, D0, N)
+
+    # Solve for M
+    M_RHS = dx**2 * M_pp(grid) - BCcorr
+    M = sparse_spla.spsolve(A, M_RHS)
+
+    # Solve for μ
+    MU_RHS = dx**2 * Mu_pp(M, grid) - BCcorr
+    Mu = sparse_spla.spsolve(A, MU_RHS)
+
+    grid = np.concatenate((np.array([0]), grid, np.array([L])))
+    M = np.concatenate((np.array([0]), M, np.array([0])))
+    Mu = np.concatenate((np.array([0]), Mu, np.array([0])))
+
+    return grid, M, Mu
