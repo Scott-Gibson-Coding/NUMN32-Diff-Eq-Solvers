@@ -43,6 +43,26 @@ class BC():
         """
         raise NotImplementedError("Expect boundary conditions to modify this")
 
+    def SL_update(self, p, q, dx, grid, A, BCcorr, dir):
+        """
+        Temporary function, similar to regular update but for Sturm Liouville solver.
+
+        Note: Assumes Homogenous boundary conditions, so self.value is unused.
+
+        Inputs:
+            p, q: functions from SL
+            dx: float interval size of points in the grid
+            grid: np.array (N,) Discretized interval
+            A: sparse array (N x N) Coefficient matrix
+            BCcorr: np.array (N,) Boundary value correction terms
+            dir: "left" | "right" Side of the boundary to place the condition.
+
+        Outputs:
+            A: sparse array (N x N)
+            BCcorr: np.array (N,)
+        """
+        raise NotImplementedError("Expect boundary conditions to modify this")
+
 class Dirichlet(BC):
     """
     Dirichlet boundary condition: `Dirichlet(3) --> y(x) = 3`
@@ -63,6 +83,10 @@ class Dirichlet(BC):
             case "right":
                 BCcorr[-1] = self.value
 
+        return A, BCcorr
+
+    def SL_update(self, p, q, dx, grid, A, BCcorr, dir):
+        # No needed modifications to A
         return A, BCcorr
 
 class Neumann(BC):
@@ -88,6 +112,17 @@ class Neumann(BC):
             case "right":
                 BCcorr[-1] = dx*self.value
                 A[-1, -1] = A[-1, -1] / 2
+
+        return A, BCcorr
+
+    def SL_update(self, p, q, dx, grid, A, BCcorr, dir):
+        match dir:
+            case "left":
+                bad_elem = p(grid[0] - dx/2)/(dx**2)
+                A[0, 0] = A[0, 0] + bad_elem
+            case "right":
+                bad_elem = p(grid[-1] + dx/2)/(dx**2)
+                A[-1, -1] = A[-1, -1] + bad_elem
 
         return A, BCcorr
 
@@ -151,6 +186,7 @@ def FDMd2dx2(L: float, BCleft: BC, BCright: BC, N: int = 100):
     # Create BCcorr
     BCcorr = np.zeros_like(grid)
 
+    # TODO Shouldn't this be A, BCcorr = ...?
     BCleft.update(dx, A, BCcorr, "left")
     BCright.update(dx, A, BCcorr, "right")
 
@@ -213,8 +249,8 @@ def solve_beam(
 def fdm_sturm_liouville(
         N: int,
         k: int,
-        bc_left: BC,
-        bc_right: BC,
+        BCleft: BC,
+        BCright: BC,
         p: function = lambda x: 0,
         q: function = lambda x: 0,
     ):
@@ -241,21 +277,24 @@ def fdm_sturm_liouville(
     """
 
     # Check boundary conditions
-    if bc_left.value != 0 or bc_right.value != 0:
+    if BCleft.value != 0 or BCright.value != 0:
         raise ValueError("Boundary conditions passed to Sturm-Liouville must be homogenous.")
 
-    dx, grid, A, BCcorr = FDMd2dx2(1, bc_left, bc_right, N)
+    dx, grid, A, BCcorr = FDMd2dx2(1, BCleft, BCright, N)
 
     subdiag = p(grid - dx/2)/(dx**2)
     supdiag = p(grid + dx/2)/(dx**2)
-    diag = -(subdiag + supdiag)/(dx**2) + q(grid)
+    diag = -(subdiag + supdiag) + q(grid)
 
     A = sparse_sp.diags_array(
         [subdiag[1:], diag, supdiag[:-1]], offsets=[-1, 0, 1],
         shape=(N, N), format="csr",
     )
 
-    E, V = sparse_spla.eigs(A, k=k, which="SM")
+    BCleft.SL_update(p, q, dx, grid, A, BCcorr, "left")
+    BCright.SL_update(p, q, dx, grid, A, BCcorr, "right")
+
+    E, V = sparse_spla.eigsh(A, k=k, which="SM")
 
     sorted_idx = np.argsort(np.abs(E))
     return E[sorted_idx], V[:,sorted_idx], dx, grid, A, BCcorr

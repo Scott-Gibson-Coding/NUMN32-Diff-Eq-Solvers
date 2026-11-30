@@ -23,7 +23,7 @@ def y_sin_cos_pp(x):
 
 ### Simple Linear 2 point Boundary Value Problem
 
-def test_bvp_hom_dirichlet():
+def test_bvp_both_dirichlet():
     """
     ## Scenario
 
@@ -60,7 +60,7 @@ def test_bvp_hom_dirichlet():
     ax.legend(loc="upper right")
     plt.show()
 
-def test_bvp_hom_dirichlet_convergence():
+def test_bvp_both_dirichlet_convergence():
     """
     ## Scenario
 
@@ -170,8 +170,6 @@ def test_bvp_mixed_dir_neu_convergence():
 
     L = 2*np.pi
     Ns = 2**np.arange(1, 16)
-    bc_left = Dirichlet(2)
-    bc_right = Dirichlet(2)
 
     dir_neu_hs = []
     dir_neu_errs = []
@@ -244,13 +242,16 @@ def test_simple_SL():
 
     p = lambda x: np.ones_like(x)
     q = lambda x: np.zeros_like(x)
-    N = 99
-    k = 20
+    N = 499
+    k = 4
 
+    # TODO Should have a utility method for getting the approximation at the left/right side
+    # of the grid for the point if we're using Neumann.
     bc_left = Dirichlet(0)
-    bc_right = Dirichlet(0)
+    bc_right = Neumann(0)
 
     E, V, dx, grid, A, BCcorr = fdm_sturm_liouville(N, k, bc_left, bc_right, p, q)
+    grid = np.concat([np.array([0]), grid, np.array([1])])
 
     fig, ax = setup_plot(
         title="y'' = y - Sturm Liouville Test Eigenvalue Approximations",
@@ -262,10 +263,33 @@ def test_simple_SL():
         e = E[i]
         v = V[:,i]
 
+        # Rescale e to 1 using the infinity norm
+        vn = np.max(np.abs(v))
+        v /= vn
+
+        # Enforce positive slope at the left boundary to help align with the real solutions
+        if v[1] < 0:
+            v *= -1
+
         alpha = 0.8 - 0.75*i/k
         blueish = 80 + 60*i/k
         color = (0.12, 0.80, blueish / 255, alpha)
-        ax.plot(grid, v, color=color, label=f"{e.real:.3f}")
+
+        # Use double backwards differences to get an approx for the right value
+        vr = (4*v[-1] - v[-2]) / 3
+
+        v = np.concat([np.array([0]), v, np.array([vr])])
+        ax.plot(grid, v, color=color, label=f"{e:.3f}")
+
+    # for i in range(1, k+1):
+    #     e = -(i**2)*(np.pi**2)
+    #     y = np.sin(i*np.pi*grid)
+
+    #     alpha = 0.8 - 0.75*i/k
+    #     greenish = 20 + 60*i/k
+    #     color = (0.85, greenish/255, 0.76, alpha)
+
+    #     ax.plot(grid-0.01, y, color=color, label=f"True: {e:.3f}")
 
     ax.legend(loc="upper right")
     plt.show()
