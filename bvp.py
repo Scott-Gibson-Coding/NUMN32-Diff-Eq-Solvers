@@ -104,6 +104,8 @@ class Robin(BC):
 
 ### Finite Difference Method Construction
 
+# TODO Could be a good idea to have the 1/dx^2 divided into the coefficient matrix A. This way,
+# the caller does not need to manually multiply it into the RHS.
 def FDMd2dx2(L: float, BCleft: BC, BCright: BC, N: int = 100):
     """
     Compute the Finite Difference Method (FDM) discretization.
@@ -124,7 +126,7 @@ def FDMd2dx2(L: float, BCleft: BC, BCright: BC, N: int = 100):
     Outputs:
         dx: float, grid spacing
         grid: np.array (N,) the computational points
-        A: np.array or scipy.sparse matrix (N, N)
+        A: scipy.sparse matrix (N, N)
         BCcorr: np.array (N, 1) or (N,) containing boundary condition correction terms.
     """
 
@@ -137,8 +139,6 @@ def FDMd2dx2(L: float, BCleft: BC, BCright: BC, N: int = 100):
     # Compute grid spacing, and create grid
     dx = L / (N - 1 + l_off + r_off)
     grid = np.linspace(l_off*dx, L-r_off*dx, N)
-
-    ### TODO How do we pass the above to the BCs to determine
 
     # Create A
     diag = np.ones(N) * -2
@@ -162,7 +162,7 @@ def solve_beam(
         N: int, 
         L: float, 
         E: float,
-        I: float = lambda x: 0,
+        I: function = lambda x: 0,
         q: function = lambda x: 0,
     ):
     """
@@ -207,3 +207,55 @@ def solve_beam(
     Mu = np.concatenate((np.array([0]), Mu, np.array([0])))
 
     return grid, M, Mu
+
+### Sturm-Liouville Eigenvalue Solver
+
+def fdm_sturm_liouville(
+        N: int,
+        k: int,
+        bc_left: BC,
+        bc_right: BC,
+        p: function = lambda x: 0,
+        q: function = lambda x: 0,
+    ):
+    """
+    Approximates eigenvalues for d/dx(p(x) y') + q(x)y = λy
+
+    Evaluates over the interval [0, 1].
+    Boundary conditions must be homogenous.
+    
+    Inputs:
+        N: int Discretization intervals
+        k: Number of eigenvalues to return, must be less than N-1
+        bc_left: BC Left boundary condition
+        bc_right: BC Right boundary condition
+        p: function Moment of inertia, takes x as input, returns value
+        q: function Moment of inertia, takes x as input, returns value
+    Outputs:
+        E: np.array (k,) Eigenvalues
+        V: np.array (N, k) Eigenvectors
+        dx: float, grid spacing
+        grid: np.array (N,) the computational points
+        A: scipy.sparse matrix (N, N)
+        BCcorr: np.array (N, 1) or (N,) containing boundary condition correction terms.
+    """
+
+    # Check boundary conditions
+    if bc_left.value != 0 or bc_right.value != 0:
+        raise ValueError("Boundary conditions passed to Sturm-Liouville must be homogenous.")
+
+    dx, grid, A, BCcorr = FDMd2dx2(1, bc_left, bc_right, N)
+
+    subdiag = p(grid - dx/2)/(dx**2)
+    supdiag = p(grid + dx/2)/(dx**2)
+    diag = -(subdiag + supdiag)/(dx**2) + q(grid)
+
+    A = sparse_sp.diags_array(
+        [subdiag[1:], diag, supdiag[:-1]], offsets=[-1, 0, 1],
+        shape=(N, N), format="csr",
+    )
+
+    E, V = sparse_spla.eigs(A, k=k, which="SM")
+
+    sorted_idx = np.argsort(np.abs(E))
+    return E[sorted_idx], V[:,sorted_idx], dx, grid, A, BCcorr

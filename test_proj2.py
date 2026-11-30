@@ -101,7 +101,7 @@ def test_bvp_hom_dirichlet_convergence():
     # Plot comparison line
     offset = 1.5
     ref_line = offset * errs[0] * (hs / hs[0]) ** (2)
-    ax.loglog(hs, ref_line, "--", label="$\mathcal{O}(\mu^2)$", color="orange")
+    ax.loglog(hs, ref_line, "--", label=r"$\mathcal{O}(\mu^2)$", color="orange")
 
     ax.legend(loc="upper right")
     plt.show()
@@ -205,7 +205,7 @@ def test_bvp_mixed_dir_neu_convergence():
     # Plot comparison line
     offset = 1.2
     ref_line = offset * neu_dir_errs[1] * (neu_dir_hs / neu_dir_hs[1]) ** (2)
-    ax.loglog(neu_dir_hs, ref_line, "--", label="$\mathcal{O}(\mu^2)$", color="orange")
+    ax.loglog(neu_dir_hs, ref_line, "--", label=r"$\mathcal{O}(\mu^2)$", color="orange")
 
     ax.legend(loc="upper right")
     plt.show()
@@ -232,4 +232,40 @@ def test_beam_equation():
     # Scale M by 1000 to plot y in millimeters
     ax.plot(grid, Mu*1000, color="green")
 
+    plt.show()
+
+
+### Sturm Liouville Problems
+
+def test_simple_SL():
+    """
+    Test for simplest case where p = 1, and q = 0
+    """
+
+    p = lambda x: np.ones_like(x)
+    q = lambda x: np.zeros_like(x)
+    N = 99
+    k = 20
+
+    bc_left = Dirichlet(0)
+    bc_right = Dirichlet(0)
+
+    E, V, dx, grid, A, BCcorr = fdm_sturm_liouville(N, k, bc_left, bc_right, p, q)
+
+    fig, ax = setup_plot(
+        title="y'' = y - Sturm Liouville Test Eigenvalue Approximations",
+        xlabel="x",
+        ylabel="y",
+    )
+
+    for i in range(k):
+        e = E[i]
+        v = V[:,i]
+
+        alpha = 0.8 - 0.75*i/k
+        blueish = 80 + 60*i/k
+        color = (0.12, 0.80, blueish / 255, alpha)
+        ax.plot(grid, v, color=color, label=f"{e.real:.3f}")
+
+    ax.legend(loc="upper right")
     plt.show()
