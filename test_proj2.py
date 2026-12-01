@@ -235,15 +235,19 @@ def test_beam_equation():
 
 ### Sturm Liouville Problems
 
-def test_simple_SL():
+def test_simple_SL_reference():
     """
     Test for simplest case where p = 1, and q = 0
+
+    Plot the first `k` eigenmodes from smallest magnitude eigenvalue. These will
+    be plotted against their analytical solutions with a slight offset for visual
+    clarity.
     """
 
     p = lambda x: np.ones_like(x)
     q = lambda x: np.zeros_like(x)
     N = 499
-    k = 4
+    k = 5
 
     # TODO Should have a utility method for getting the approximation at the left/right side
     # of the grid for the point if we're using Neumann.
@@ -271,8 +275,8 @@ def test_simple_SL():
         if v[1] < 0:
             v *= -1
 
-        alpha = 0.8 - 0.75*i/k
-        blueish = 80 + 60*i/k
+        alpha = max(0.8 - 0.75*i/k, 0.2)
+        blueish = 80 + 120*i/k
         color = (0.12, 0.80, blueish / 255, alpha)
 
         # Use double backwards differences to get an approx for the right value
@@ -281,15 +285,16 @@ def test_simple_SL():
         v = np.concat([np.array([0]), v, np.array([vr])])
         ax.plot(grid, v, color=color, label=f"{e:.3f}")
 
-    # for i in range(1, k+1):
-    #     e = -(i**2)*(np.pi**2)
-    #     y = np.sin(i*np.pi*grid)
+    for i in range(1, k+1):
+        off = -0.005
+        e = -1/4*((2*i-1)**2)*(np.pi**2)
+        y = np.sin((2*i-1)/2*np.pi*grid)
 
-    #     alpha = 0.8 - 0.75*i/k
-    #     greenish = 20 + 60*i/k
-    #     color = (0.85, greenish/255, 0.76, alpha)
+        alpha = max(0.8 - 0.75*i/k, 0.2)
+        greenish = 20 + 120*i/k
+        color = (0.85, greenish/255, 0.76, alpha)
 
-    #     ax.plot(grid-0.01, y, color=color, label=f"True: {e:.3f}")
+        ax.plot(grid+off, y, color=color, label=f"True: {e:.3f}")
 
-    ax.legend(loc="upper right")
+    ax.legend(loc="center right")
     plt.show()
