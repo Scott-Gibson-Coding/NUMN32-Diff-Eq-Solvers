@@ -298,3 +298,53 @@ def test_simple_SL_reference():
 
     ax.legend(loc="center right")
     plt.show()
+
+def test_simple_SL_error_convergence():
+    """
+    Test for simplest case where p = 1, and q = 0
+
+    Plot the error decreases for the first three eigenvalues vs N. Also provide the
+    eigenvalues for N=499 specifically, along with the value of dx.
+    """
+
+    def get_real_eigs(k: int = 3):
+        i = np.arange(1, k+1)
+        return -1/4*((2*i-1)**2)*(np.pi**2)
+
+    p = lambda x: np.ones_like(x)
+    q = lambda x: np.zeros_like(x)
+
+    bc_left = Dirichlet(0)
+    bc_right = Neumann(0)
+
+    E_499, V_499, dx_499, _, _, _ = fdm_sturm_liouville(499, 3, bc_left, bc_right, p, q)
+
+    title = f"y'' = y - Sturm Liouville Eigenvalue (3) Error\n" + \
+            f"[N = 499] Eigs = {", ".join([str(x) for x in np.round(E_499, 8)])}\n" + \
+            f"[N = 499] dx = {dx_499:.6e}\n"
+    fig, ax = setup_plot(
+        title=title,
+        xlabel="dx",
+        ylabel="error",
+    )
+
+    Ns= 2**np.arange(2, 12)
+    k = 3
+
+    E_true = get_real_eigs(k=3)
+    dxs = []
+    errs = []
+    for N in Ns:
+        E, V, dx, _, _, _ = fdm_sturm_liouville(N, k, bc_left, bc_right, p, q)
+        dxs.append(dx)
+        errs.append(np.linalg.norm(E - E_true))
+
+    ax.loglog(dxs, errs, label="Error of first three eigenvalues")
+
+    # Plot comparison line
+    offset = 1.5
+    ref_line = offset * errs[0] * (dxs / dxs[0]) ** (2)
+    ax.loglog(dxs, ref_line, "--", label=r"$\mathcal{O}(\mu^2)$", color="orange")
+
+    ax.legend(loc="upper right")
+    plt.show()
