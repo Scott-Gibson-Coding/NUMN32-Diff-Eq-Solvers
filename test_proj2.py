@@ -237,6 +237,8 @@ def test_beam_equation():
 
 def test_simple_SL_reference():
     """
+    ## Scenario
+
     Test for simplest case where p = 1, and q = 0
 
     Plot the first `k` eigenmodes from smallest magnitude eigenvalue. These will
@@ -301,9 +303,11 @@ def test_simple_SL_reference():
 
 def test_simple_SL_error_convergence():
     """
+    ## Scenario
+
     Test for simplest case where p = 1, and q = 0
 
-    Plot the error decreases for the first three eigenvalues vs N. Also provide the
+    Plot the error decreasing with dx for the first three eigenvalues vs N. Also provide the
     eigenvalues for N=499 specifically, along with the value of dx.
     """
 
@@ -348,3 +352,56 @@ def test_simple_SL_error_convergence():
 
     ax.legend(loc="upper right")
     plt.show()
+
+
+### The Schrödinger Equation
+
+def test_simple_schro():
+    """
+    ## Scenario
+    """
+
+    N = 49
+    k = 3
+    V = lambda x: np.zeros_like(x)
+
+    E_vals, Psi, dx, grid = schrodinger(N, k, V)
+    grid = np.concat([np.array([0]), grid, np.array([1])])
+
+    # Setup plots
+    fig1, ax1 = setup_plot(
+        title="Wave Functions",
+        xlabel="x",
+        ylabel="ψ",
+    )
+    fig2, ax2 = setup_plot(
+        title="Probability Densities",
+        xlabel="x",
+        ylabel=r"$|ψ|^2$",
+    )
+
+    # Plot x vs psi
+
+    C = np.sqrt(N)*8
+    D = N*12
+
+    ax2.plot(grid, V(grid), color="purple", alpha=0.7, label="Potential Energy")
+
+    for i in range(k):
+        E = -E_vals[i]
+
+        E_line = np.ones_like(grid) * E
+        y = np.concat([np.array([0]), Psi[:,i], np.array([0])])
+
+        # Plot a horizontal line for the "energy level"
+        ax1.plot(grid, E_line, linestyle="--", color="gray", alpha=0.7, label=f"{E:.3f}")
+        ax2.plot(grid, E_line, linestyle="--", color="gray", alpha=0.7, label=f"{E:.3f}")
+
+        # Plot the actual eigenmode
+        ax1.plot(grid, C*(y) + E, label=f"psi + {E:.3f}")
+        ax2.plot(grid, D*(y**2) + E, label=f"psi^2 + {E:.3f}")
+
+    fig1.legend(loc="upper right")
+    fig2.legend(loc="upper right")
+    plt.show()
+    

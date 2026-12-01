@@ -298,3 +298,38 @@ def fdm_sturm_liouville(
 
     sorted_idx = np.argsort(np.abs(E))
     return E[sorted_idx], V[:,sorted_idx], dx, grid, A, BCcorr
+
+
+### Schrödinger Equation (stationar) solver
+
+def schrodinger(
+        N: int,
+        k: int,
+        V: function = lambda x: 0,
+    ):
+    """
+    Approximates eigenvalues for ψ'' - V(x)ψ = -Eψ
+
+    Evaluates over the interval [0, 1] with Homogenous Dirichlet conditions.
+    
+    Inputs:
+        N: int Discretization intervals
+        k: Number of eigenvalues to return, must be less than N-1
+        V: function One-dimensional potential energy function
+    Outputs:
+        E: np.array (k,) Eigenvalues
+        V: np.array (N, k) Eigenvectors
+        dx: float, grid spacing
+        grid: np.array (N,) the computational points
+    """
+    
+    BC0 = Dirichlet(0)
+    p = lambda x: np.ones_like(x)
+    q = V
+
+    E_vals, Psi, dx, grid, _, _ = fdm_sturm_liouville(N, k, BC0, BC0, p, q)
+
+    # Normalize all Psi outputs
+    # TODO
+
+    return E_vals, Psi, dx, grid
