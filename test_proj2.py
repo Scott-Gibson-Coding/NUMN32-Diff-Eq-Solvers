@@ -356,14 +356,10 @@ def test_simple_SL_error_convergence():
 
 ### The Schrödinger Equation
 
-def test_simple_schro():
+def test_simple_schro(N: int = 49, k: int = 3, V: function = lambda x: np.zeros_like(x)):
     """
     ## Scenario
     """
-
-    N = 49
-    k = 3
-    V = lambda x: np.zeros_like(x)
 
     E_vals, Psi, dx, grid = schrodinger(N, k, V)
     grid = np.concat([np.array([0]), grid, np.array([1])])
@@ -404,4 +400,15 @@ def test_simple_schro():
     fig1.legend(loc="upper right")
     fig2.legend(loc="upper right")
     plt.show()
+
+def test_schro_5_3_a():
+    def fn_a(x):
+        return 700 * (0.5 - np.abs(x - 0.5))
     
+    test_simple_schro(N=49, k=6, V=fn_a)
+
+def test_schro_5_3_b():
+    def fn_b(x):
+        return 800 * (np.sin(np.pi*x)**2)
+    
+    test_simple_schro(N=49, k=6, V=fn_b)
