@@ -394,7 +394,7 @@ def test_simple_schro(N: int = 49, k: int = 3, V: function = lambda x: np.zeros_
         ax2.plot(grid, E_line, linestyle="--", color="gray", alpha=0.7, label=f"{E:.3f}")
 
         # Plot the actual eigenmode
-        ax1.plot(grid, C*(y) + E, label=f"psi + {E:.3f}")
+        ax1.plot(grid, np.sign(y[1])*C*(y) + E, label=f"psi + {E:.3f}")
         ax2.plot(grid, D*(y**2) + E, label=f"psi^2 + {E:.3f}")
 
     fig1.legend(loc="upper right")
@@ -404,11 +404,29 @@ def test_simple_schro(N: int = 49, k: int = 3, V: function = lambda x: np.zeros_
 def test_schro_5_3_a():
     def fn_a(x):
         return 700 * (0.5 - np.abs(x - 0.5))
-    
-    test_simple_schro(N=49, k=6, V=fn_a)
+
+    test_simple_schro(N=2500, k=7, V=fn_a)
 
 def test_schro_5_3_b():
     def fn_b(x):
         return 800 * (np.sin(np.pi*x)**2)
     
-    test_simple_schro(N=49, k=6, V=fn_b)
+    test_simple_schro(N=2500, k=8, V=fn_b)
+
+def test_schro_3_wave():
+    # Note: Created three isolated wells, but it seems the tunneling phenomena did not
+    # create triplets as expected. It seems the problem could be that the wells are not
+    # equal in size.
+    def fn_c(x):
+        return 2500 * (np.sin(2*np.pi*x)**2)
+    
+    test_simple_schro(N=1000, k=6, V=fn_c)
+
+def test_schro_4_wave():
+    # Note: Created three isolated wells, but it seems the tunneling phenomena did not
+    # create triplets as expected. It seems the problem could be that the wells are not
+    # equal in size.
+    def fn_d(x):
+        return 2400 * (np.cos(3*np.pi*x)**2)
+    
+    test_simple_schro(N=1200, k=6, V=fn_d)

@@ -325,7 +325,7 @@ def schrodinger(
     
     BC0 = Dirichlet(0)
     p = lambda x: np.ones_like(x)
-    q = V
+    q = lambda x: -1 * V(x) # Negate V before passing to Sturm Liouville
 
     E_vals, Psi, dx, grid, _, _ = fdm_sturm_liouville(N, k, BC0, BC0, p, q)
 
