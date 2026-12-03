@@ -249,7 +249,7 @@ def test_simple_SL_reference():
     p = lambda x: np.ones_like(x)
     q = lambda x: np.zeros_like(x)
     N = 499
-    k = 5
+    k = 3
 
     # TODO Should have a utility method for getting the approximation at the left/right side
     # of the grid for the point if we're using Neumann.
@@ -277,7 +277,7 @@ def test_simple_SL_reference():
         if v[1] < 0:
             v *= -1
 
-        alpha = max(0.8 - 0.75*i/k, 0.2)
+        alpha = 0.8 - 0.4*i/k
         blueish = 80 + 120*i/k
         color = (0.12, 0.80, blueish / 255, alpha)
 

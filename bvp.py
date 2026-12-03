@@ -265,8 +265,8 @@ def fdm_sturm_liouville(
         k: Number of eigenvalues to return, must be less than N-1
         bc_left: BC Left boundary condition
         bc_right: BC Right boundary condition
-        p: function Moment of inertia, takes x as input, returns value
-        q: function Moment of inertia, takes x as input, returns value
+        p: function Must satisfy p(x) > 0
+        q: function Must satisfy q(x) >= 0
     Outputs:
         E: np.array (k,) Eigenvalues
         V: np.array (N, k) Eigenvectors
@@ -328,8 +328,5 @@ def schrodinger(
     q = lambda x: -1 * V(x) # Negate V before passing to Sturm Liouville
 
     E_vals, Psi, dx, grid, _, _ = fdm_sturm_liouville(N, k, BC0, BC0, p, q)
-
-    # Normalize all Psi outputs
-    # TODO
 
     return E_vals, Psi, dx, grid
