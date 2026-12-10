@@ -6,6 +6,7 @@ def decorate_axis(
         title = "",
         xlabel = "",
         ylabel = "",
+        zlabel = "",
     ):
     """
     ## Description
@@ -19,6 +20,8 @@ def decorate_axis(
         ax.set_xlabel(xlabel, fontsize=12, fontweight=700)
     if ylabel:
         ax.set_ylabel(ylabel, fontsize=12, fontweight=700)
+    if zlabel:
+        ax.set_zlabel(zlabel, fontsize=12, fontweight=700)
 
 def setup_plot(
         title="",
