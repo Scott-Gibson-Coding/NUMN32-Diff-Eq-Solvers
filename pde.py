@@ -19,7 +19,25 @@ class DiffusionSolver(ExplicitEuler):
 
 def solve_diffusion(g, Nx=20, Nt=500, T=1):
     """
-    ## Description
+    Solves the diffusion PDE using homogenous Dirichlet conditions on both sides, and
+    over domain x in [0, 1]. Steps using Explicit Euler over time [0, T].
+
+    u_t = u_xx
+    u(t, 0) = u(t, 1) = 0 (Dirichlet)
+    u(0, x) = g(x)
+
+    Note: g(x) should equal 0 at both ends.
+
+    Inputs:
+        g: function x -> float
+        Nx: Subdivisions of the x axis
+        Nt: Subdivisions of time
+        T: Endpoint of the time interval
+    
+    Outputs:
+        x_grid: np.array (Nx+2,) X grid discretization including endpoints
+        t_grid: np.array (Nt+1,) Solver time grid discretization including initial value
+        U: Solution: np.array (Nt+1, Nx+2)
     """
 
     D0 = Dirichlet(0)
