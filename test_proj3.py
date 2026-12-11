@@ -16,7 +16,7 @@ from pde import *
 
 ### Section 2. The diffusion equation
 #       u_t = u_xx
-def test_simple_diffusion(Nx = 20, Nt = 512, T = 0.4):
+def test_simple_diffusion(Nx = 20, Nt = 512, T = 0.4, Method=DiffusionSolver):
     """
     ## Scenario
 
@@ -25,7 +25,7 @@ def test_simple_diffusion(Nx = 20, Nt = 512, T = 0.4):
 
     g = lambda x: x**0.7*(1-x)**1.9
 
-    x_grid, t_grid, U = solve_diffusion(g=g, Nx=Nx, Nt=Nt, T=T)
+    x_grid, t_grid, U = solve_diffusion(g=g, Nx=Nx, Nt=Nt, T=T, Method=Method)
 
     [TT, XX] = np.meshgrid(t_grid, x_grid)
 
@@ -35,7 +35,7 @@ def test_simple_diffusion(Nx = 20, Nt = 512, T = 0.4):
     ax.view_init(90, 270, 0)
 
     func_g = r"$g(x) = 2 \pi x$"
-    title = f"Diffusion of {func_g} over {round(T, 2)} seconds"
+    title = f"Diffusion of {func_g} over {round(T, 2)} seconds\nNx = {Nx}, Nt = {Nt}"
     decorate_axis(
         ax,
         title=title,
@@ -60,6 +60,15 @@ def test_simple_diffusion_unstable():
     test_simple_diffusion(Nx=20, Nt=350, T=0.4) # Stable curve
     test_simple_diffusion(Nx=20, Nt=347, T=0.4) # Blows up when the values get too low
     test_simple_diffusion(Nx=20, Nt=340, T=0.4) # Blows up towards positive infinity
+
+def test_simple_diffusion_trapezoidal():
+    """
+    ## Scenario
+
+    Test the simple diffusion again, using the Crank-Nicolson (trapezoidal) method.
+    """
+    
+    test_simple_diffusion(Nx = 1000, Nt = 100, T = 0.4, Method=CrankNicolson)
 
 
 ### Section 3. The convection-diffusion equation

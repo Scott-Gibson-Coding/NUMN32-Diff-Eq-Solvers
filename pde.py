@@ -11,13 +11,16 @@ from bvp import *
 ### Diffusion Solvers
 
 class DiffusionSolver(ExplicitEuler):
+    # Generic diffusion solver, using explicit euler
     def __init__(self, ivp, N):
         super().__init__(ivp, N)
 
-    def step(self, tn, un):
-        return un + self.h * self.ivp.f(tn, un)
+class CrankNicolson(TrapezoidalEuler):
+    # Generic diffusion solver, using the trapezoidal rule
+    def __init__(self, ivp, N):
+        super().__init__(ivp, N)
 
-def solve_diffusion(g, Nx=20, Nt=500, T=1):
+def solve_diffusion(g, Nx=20, Nt=500, T=1, Method=DiffusionSolver):
     """
     Solves the diffusion PDE using homogenous Dirichlet conditions on both sides, and
     over domain x in [0, 1]. Steps using Explicit Euler over time [0, T].
@@ -45,7 +48,7 @@ def solve_diffusion(g, Nx=20, Nt=500, T=1):
     U0 = g(x_grid)
 
     ivp = LTE(0, T, U0, A/(dx**2))
-    solver = DiffusionSolver(ivp=ivp, N=Nt)
+    solver = Method(ivp=ivp, N=Nt)
 
     U = solver.integrate()
     dt = solver.grid[1] - solver.grid[0]
