@@ -16,16 +16,14 @@ from pde import *
 
 ### Section 2. The diffusion equation
 #       u_t = u_xx
-def test_simple_diffusion():
+def test_simple_diffusion(Nx = 20, Nt = 512, T = 0.4):
     """
     ## Scenario
 
-    Test that the diffusion solver works on a simple initial
-    condition g(x) = sin(2*pi*x)
+    Test that the diffusion solver works on a simple initial condition.
     """
 
     g = lambda x: x**0.7*(1-x)**1.9
-    Nx, Nt, T = 20, 512, 0.4
 
     x_grid, t_grid, U = solve_diffusion(g=g, Nx=Nx, Nt=Nt, T=T)
 
@@ -50,9 +48,18 @@ def test_simple_diffusion():
     surface = ax.plot_surface(TT, XX, Z, cmap=cmap)
     fig.colorbar(surface)
 
-    print(np.min(U), np.max(U))
-
     plt.show()
+
+def test_simple_diffusion_unstable():
+    """
+    ## Scenario
+
+    Test the simple diffusion again, but with an unstable timestep.
+    """
+
+    test_simple_diffusion(Nx=20, Nt=350, T=0.4) # Stable curve
+    test_simple_diffusion(Nx=20, Nt=347, T=0.4) # Blows up when the values get too low
+    test_simple_diffusion(Nx=20, Nt=340, T=0.4) # Blows up towards positive infinity
 
 
 ### Section 3. The convection-diffusion equation
