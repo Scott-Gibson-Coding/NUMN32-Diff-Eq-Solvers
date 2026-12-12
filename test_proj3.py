@@ -82,13 +82,15 @@ def test_conv_diff_3_3():
         [a = 0, d = 1]
         [a = 1, d = 0.1]
         [a = -1, d = 0.1]
+        [a = 0.7, d = 0.025]
+        [a = 0.5, d = 0]
     """
 
     g = lambda x: np.exp(-100*(x - 0.5)**2)
-    Nx, Nt, T = 100, 100, 1.0
+    Nx, Nt, T = 50, 80, 4
     Method = ConvDiffSolver
 
-    conds = [[0, 1], [1, 0.1], [-1, 0.1]]
+    conds = [[0, 1], [1, 0.1], [-1, 0.1], [0.7, 0.025], [0.5, 0]]
     for [a, d] in conds:
         x_grid, t_grid, U = solve_conv_diffusion(
             g, a, d, Nx, Nt, T, Method,
@@ -102,6 +104,53 @@ def test_conv_diff_3_3():
         ax.view_init(90, 270, 0)
 
         func_g = r"$g(x) = e^{-100(x-0.5)^2}$"
+        title = f"ConvDiff of {func_g} over {round(T, 2)} seconds\na = {a}, d={d}, Nx = {Nx}, Nt = {Nt}"
+        decorate_axis(
+            ax,
+            title=title,
+            xlabel="Time",
+            ylabel="X",
+            zlabel="Temp",
+        )
+
+        Z = U.T
+        surface = ax.plot_surface(TT, XX, Z, cmap=cmap)
+        fig.colorbar(surface)
+
+        plt.show()
+
+def test_conv_diff_3_3_cont():
+    """
+    ## Scenario
+
+    New function, sine wave.
+
+    Test the convection-diffusion solver with:
+        [a = 0, d = 1]
+        [a = 1, d = 0.1]
+        [a = -1, d = 0.1]
+        [a = 0.7, d = 0.025]
+        [a = 0.5, d = 0]
+    """
+
+    g = lambda x: x**0.42*(1-x)**1.7
+    Nx, Nt, T = 100, 200, 4
+    Method = ConvDiffSolver
+
+    conds = [[-0.7, 0.2, 0.5], [2, 0.2, 0.5], [0.5, 0, 3]]
+    for [a, d, t] in conds:
+        x_grid, t_grid, U = solve_conv_diffusion(
+            g, a, d, Nx, Nt, t, Method,
+        )
+
+        [TT, XX] = np.meshgrid(t_grid, x_grid)
+
+        # Setup plot
+        cmap = plt.colormaps["viridis"]
+        fig, ax = plt.subplots(subplot_kw={"projection": "3d"})
+        ax.view_init(90, 270, 0)
+
+        func_g = r"$g(x) = sin(2\pi x)$"
         title = f"ConvDiff of {func_g} over {round(T, 2)} seconds\na = {a}, d={d}, Nx = {Nx}, Nt = {Nt}"
         decorate_axis(
             ax,
