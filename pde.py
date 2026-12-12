@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 
 from ivp import *
 from bvp import *
+from utility import rms_norm
 
 ### Diffusion Solvers
 
@@ -14,6 +15,10 @@ class DiffusionSolver(ExplicitEuler):
     # Generic diffusion solver, using explicit euler
     def __init__(self, ivp, N):
         super().__init__(ivp, N)
+
+    def step(self, tn, un):
+        u_next = un + self.h * self.ivp.f(tn, un)
+        return u_next
 
 class CrankNicolson(TrapezoidalEuler):
     # Generic diffusion solver, using the trapezoidal rule
@@ -79,7 +84,7 @@ def solve_conv_diffusion(
     Solves the convection-diffusion PDE using homogenous Dirichlet conditions on both sides, and
     over domain x in [0, 1]. Steps using Trapezoidal rule over time [0, T].
 
-    u_t = u_xx
+    u_t + a*u_x = d*u_xx
     u(t, 0) = u(t, 1) = 0 (Dirichlet)
     u(0, x) = g(x)
 
@@ -118,3 +123,98 @@ def solve_conv_diffusion(
     U = np.hstack([np.zeros_like(t_grid).reshape(-1, 1), U, np.zeros_like(t_grid).reshape(-1, 1)])
 
     return x_grid, t_grid, U
+
+### Advection Solvers
+
+# Lax-Wendroff Update Function
+def lax_wen_update(U, a, dt, dx):
+    """
+    Inputs:
+        U: np.array The previous step solution
+        a: float Advection constant
+        dt: float Time step
+        dx: float Spatial step
+    
+    Outputs:
+        U_next: np.array U.shape
+    """
+    
+    amu = a*dt/dx
+    return amu/2*(1+amu)*np.roll(U,-1) + (1 - amu**2)*U - amu/2*(1-amu)*np.roll(U,1)
+
+# Lax-Wendroff Solver
+class LaxWendroff(Solver):
+    def __init__(self, ivp, a, Nt, Nx):
+        super().__init__(ivp, Nt)
+        self.adv_const = a # Advection constant from the pde
+        self.dx = 1 / Nx # Spatial discretization size
+        self.RMS = np.zeros_like(self.grid)
+
+    def step(self, tn, un):
+        a = self.adv_const
+        dt = self.h
+        dx = self.dx
+        return lax_wen_update(un, a, dt, dx)
+
+    def integrate(self):
+        solution = self.check_solved()
+        if solution is not None:
+            return solution
+        
+        self.us[0,:] = self.u
+        self.RMS[0] = rms_norm(self.u, self.u.shape)
+        for i in range(self.N):
+            self.u = self.step(self.grid[i], self.u)
+            self.us[i+1,:] = self.u
+            self.RMS[i+1] = rms_norm(self.u, self.u.shape)
+        
+        self.solved = True
+        return self.us
+
+def solve_advection(
+        g, a,
+        Nx=100, Nt=100, T=1,
+    ):
+    """
+    Solves the advection PDE using periodic boundary conditions on both sides, and
+    over domain x in [0, 1].
+
+    u_t + a*u_x = 0
+    u(t, 0) = u(t, 1) (Periodic)
+    u(0, x) = g(x)
+
+    Note: g(0) = g(1), and g'(0) = g'(1) should be satisfied.
+
+    Inputs:
+        g: function x -> float
+        a: float Const for dx (advection)
+        Nx: Subdivisions of the x axis
+        Nt: Subdivisions of time
+        T: Endpoint of the time interval
+    
+    Outputs:
+        x_grid: np.array (Nx+1,) X grid discretization including endpoints
+        t_grid: np.array (Nt+1,) Solver time grid discretization including initial value
+        U: Solution: np.array (Nt+1, Nx+1)
+        RMS: np.array(Nt+1,) Values of the RMS norm of the solutions at each time step
+    """
+
+    dx = 1 / Nx
+    x_grid = np.linspace(0, 1-dx, Nx)
+    U0 = g(x_grid)
+
+    ivp = IVP(0, T, U0)
+    solver = LaxWendroff(ivp=ivp, a=a, Nt=Nt, Nx=Nx)
+
+    U = solver.integrate()
+    t_grid = solver.grid
+
+    x_grid = np.concat([x_grid, np.array([1])])
+    t_grid = t_grid
+    U = np.hstack([U, U[:,0].reshape(-1, 1)])
+
+    dx = x_grid[1] - x_grid[0]
+    dt = t_grid[1] - t_grid[0]
+    print(f"CFL Condition: {round(abs(a)*dt/dx, 4)} (<1)")
+
+    return x_grid, t_grid, U, solver.RMS
