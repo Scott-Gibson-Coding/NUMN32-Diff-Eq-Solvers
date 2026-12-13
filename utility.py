@@ -18,7 +18,7 @@ def rms_norm(x, N: int) -> float:
     of the size of the array.
     """
 
-    return np.linalg.norm(x) / np.sqrt(N)
+    return np.linalg.norm(x) / np.sqrt(N)[0]
 
 def get_error(y1: t_np.NDArray, y2: t_np.NDArray, err_type: ErrorTypes = "absolute") -> float:
     """

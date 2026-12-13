@@ -108,10 +108,10 @@ class Neumann(BC):
         match dir:
             case "left":
                 BCcorr[0] = -dx*self.value
-                A[0, 0] = A[0, 0] / 2
+                A[0, 0] = A[0, 0] - 1
             case "right":
                 BCcorr[-1] = dx*self.value
-                A[-1, -1] = A[-1, -1] / 2
+                A[-1, -1] = A[-1, -1] - 1
 
         return A, BCcorr
 
@@ -138,6 +138,58 @@ class Robin(BC):
 
 
 ### Finite Difference Method Construction
+
+# TODO Could be a good idea to have the 1/2*dx divided into the coefficient matrix A. This way,
+# the caller does not need to manually multiply it into the RHS.
+def FDMddx(L: float, BCleft: BC, BCright: BC, N: int = 100):
+    """
+    Compute the Finite Difference Method (FDM) discretization.
+
+    ddx: d/dx
+
+    `u |--> Au + BCcorr`
+
+    of the differential operator `y'` on `x ∈ [0 , L]`, given the boundary conditions 
+    BCleft at x = 0 and BCright at x = L, using N computational points.
+
+    Inputs:
+        L: float > 0
+        BCleft: BC object (e.g. Dirichlet, Neumann)
+        BCright: BC object (e.g. Dirichlet, Neumann)
+        N: integer > 0
+
+    Outputs:
+        dx: float, grid spacing
+        grid: np.array (N,) the computational points
+        A: scipy.sparse matrix (N, N)
+        BCcorr: np.array (N, 1) or (N,) containing boundary condition correction terms.
+    """
+
+    if L <= 0 or N <= 0:
+        raise ValueError("Invalid length or discretization size")
+
+    l_off = BCleft.get_offset()
+    r_off = BCright.get_offset()
+
+    # Compute grid spacing, and create grid
+    dx = L / (N - 1 + l_off + r_off)
+    grid = np.linspace(l_off*dx, L-r_off*dx, N)
+
+    # Create A
+    off_diag = np.ones(N-1)
+    A = sparse_sp.diags_array(
+        [-off_diag, off_diag], offsets=[-1, 1],
+        shape=(N, N), format="csr",
+    )
+
+    # Create BCcorr
+    BCcorr = np.zeros_like(grid)
+
+    # TODO Shouldn't this be A, BCcorr = ...?
+    BCleft.update(dx, A, BCcorr, "left")
+    BCright.update(dx, A, BCcorr, "right")
+
+    return dx, grid, A, BCcorr
 
 # TODO Could be a good idea to have the 1/dx^2 divided into the coefficient matrix A. This way,
 # the caller does not need to manually multiply it into the RHS.
