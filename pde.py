@@ -218,3 +218,34 @@ def solve_advection(
     print(f"CFL Condition: {round(abs(a)*dt/dx, 4)} (<1)")
 
     return x_grid, t_grid, U, solver.RMS
+
+
+### Viscous Burgers' Solvers
+
+def LW(dt, dx, U_minus, U, U_plus):
+    """
+    ## Description
+
+    Computes the second order approximation using the Lax-Wendroff discretization
+    of the next time step. Expects the caller to pass U_{i-1} and U_{i+1} to avoid
+    making assumptions about boundary conditions.
+
+    Inputs:
+        dt: float Temporal discretization step
+        dx: float Spatial discretization step
+        U_minus: np.array(U.shape)
+        U: np.array() Determined by the spatial discretization
+        U_plus: np.array(U.shape)
+
+    Outputs:
+        U_next: np.array(U.shape) The next step approximation of U.
+    """
+
+    u = U
+    u_x = (U_plus - U_minus)/2*dx
+    u_xx = (U_plus - 2*U + U_minus)/dx**2
+
+    u_t = -u*u_x
+    u_tt = 2*u*(u_x**2) + (u**2)*u_xx
+
+    return u + dt*u_t + (dt**2)/2*u_tt
