@@ -140,7 +140,7 @@ def lax_wen_update(U, a, dt, dx):
     """
     
     amu = a*dt/dx
-    return amu/2*(1+amu)*np.roll(U,-1) + (1 - amu**2)*U - amu/2*(1-amu)*np.roll(U,1)
+    return amu/2*(1+amu)*np.roll(U,1) + (1 - amu**2)*U - amu/2*(1-amu)*np.roll(U,-1)
 
 # Lax-Wendroff Solver
 class LaxWendroff(Solver):
@@ -242,10 +242,111 @@ def LW(dt, dx, U_minus, U, U_plus):
     """
 
     u = U
-    u_x = (U_plus - U_minus)/2*dx
-    u_xx = (U_plus - 2*U + U_minus)/dx**2
+    u_x = (U_plus - U_minus)/(2*dx)
+    u_xx = (U_plus - 2*U + U_minus)/(dx**2)
 
     u_t = -u*u_x
     u_tt = 2*u*(u_x**2) + (u**2)*u_xx
 
     return u + dt*u_t + (dt**2)/2*u_tt
+
+class ViscousBurgersSolver(Solver):
+    """
+    Solver for the Viscous Burgers nonlinear PDE. Uses an explicit method,
+    the Lax-Wendroff discretization to solve the nonlinear u_t = -uu_x,
+    then uses the Implicit trapezoidal rule to solve the remaining stiff
+    diffusion pde u_t = du_xx
+    """
+
+    def __init__(self, ivp, Nt, d, dx, T_dx):
+        super().__init__(ivp, Nt)
+        self.d = d      # Diffusion coefficient
+        self.dx = dx    # Spatial discretization size
+        self.T_dx = T_dx # Second order toeplitz approx matrix
+
+        # Compute reusable LU decomp of LHS
+        dt = self.h
+        A = self.T_dx
+        I = sparse_sp.eye(A.shape[0], format="csc")
+        # Store (lu, piv) to pass to scipy lu_solve
+        self.lu_piv = sparse_spla.splu((I - d*dt/2*A).tocsc())
+        self.RHS_mat = (I + d*dt/2*A).tocsc()
+
+    def _rotate_un(self, U):
+        # Computes and returns U_minus, U, U_plus
+        return np.roll(U, 1), U, np.roll(U, -1)
+
+    def step(self, tn, un):
+        dx = self.dx
+        dt = self.h
+
+        # Approx solution for inviscid Burgers
+        inv_U = LW(dt, dx, *self._rotate_un(un))
+
+        RHS = self.RHS_mat @ inv_U
+        return self.lu_piv.solve(RHS)
+
+    def integrate(self):
+        solution = self.check_solved()
+        if solution is not None:
+            return solution
+
+        self.us[0,:] = self.u
+        for i in range(self.N):
+            self.u = self.step(self.grid[i], self.u)
+            self.us[i+1,:] = self.u
+
+        self.solved = True
+        return self.us
+
+def solve_burgers(
+        g, d,
+        Nx=100, Nt=100, T=1,
+    ):
+    """
+    Solves the viscous Burgers' PDE using periodic boundary conditions on both sides, and
+    over domain x in [0, 1].
+
+    u_t + uu_x = du_xx
+    u(t, 0) = u(t, 1) (Periodic)
+    u(0, x) = g(x)
+
+    Note: g(0) = g(1), and g'(0) = g'(1) should be satisfied.
+
+    Inputs:
+        g: function x -> float
+        d: float Diffusion constant
+        Nx: Subdivisions of the x axis
+        Nt: Subdivisions of time
+        T: Endpoint of the time interval
+    
+    Outputs:
+        x_grid: np.array (Nx+1,) X grid discretization including endpoints
+        t_grid: np.array (Nt+1,) Solver time grid discretization including initial value
+        U: Solution: np.array (Nt+1, Nx+1)
+    """
+
+    dx = 1 / Nx
+    x_grid = np.linspace(0, 1-dx, Nx)
+    U0 = g(x_grid)
+
+    diag = np.ones(Nx) * -2
+    off_diag = np.ones(Nx-1)
+    T_dx = sparse_sp.diags_array(
+        [off_diag, diag, off_diag], offsets=[-1, 0, 1],
+        shape=(Nx, Nx), format="csr",
+    )
+    T_dx[0, -1] = 1
+    T_dx[-1, 0] = 1
+
+    ivp = IVP(0, T, U0)
+    solver = ViscousBurgersSolver(ivp=ivp, Nt=Nt, d=d, dx=dx, T_dx=T_dx/(dx**2))
+
+    U = solver.integrate()
+    t_grid = solver.grid
+
+    x_grid = np.concat([x_grid, np.array([1])])
+    t_grid = t_grid
+    U = np.hstack([U, U[:,0].reshape(-1, 1)])
+
+    return x_grid, t_grid, U

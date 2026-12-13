@@ -87,11 +87,18 @@ def test_conv_diff_3_3():
     """
 
     g = lambda x: np.exp(-100*(x - 0.5)**2)
-    Nx, Nt, T = 50, 80, 4
+    Nx, Nt = 50, 80
     Method = ConvDiffSolver
 
-    conds = [[0, 1], [1, 0.1], [-1, 0.1], [0.7, 0.025], [0.5, 0]]
-    for [a, d] in conds:
+    # Conditions [a, d, T]
+    conds = [
+        [0, 0.5, 1], 
+        [1, 0.1, 1], 
+        [-1, 0.1, 1], 
+        [0.7, 0.025, 1], 
+        [0.5, 0, 6]
+    ]
+    for [a, d, T] in conds:
         x_grid, t_grid, U = solve_conv_diffusion(
             g, a, d, Nx, Nt, T, Method,
         )
@@ -197,7 +204,7 @@ def test_advection_4_4():
         dx = x_grid[1] - x_grid[0]
         CFL = abs(a) * dt/dx
         func_g = r"$g(x) = e^{-100(x-0.5)^2}$"
-        title = f"ConvDiff of {func_g} over {round(T, 2)} seconds\na = {a}, Nx = {Nx}, Nt = {Nt}, CFL = {round(CFL, 3)}"
+        title = f"Advection of {func_g} over {round(T, 2)} seconds\na = {a}, Nx = {Nx}, Nt = {Nt}, CFL = {round(CFL, 3)}"
         decorate_axis(
             ax,
             title=title,
@@ -237,7 +244,7 @@ def test_advection_4_4_bad():
         dx = x_grid[1] - x_grid[0]
         CFL = abs(a) * dt/dx
         func_g = r"$g(x) = e^{-100(x-0.5)^2}$"
-        title = f"ConvDiff of {func_g} over {round(T, 2)} seconds\na = {a}, Nx = {Nx}, Nt = {Nt}, CFL = {round(CFL, 3)}"
+        title = f"Advection of {func_g} over {round(T, 2)} seconds\na = {a}, Nx = {Nx}, Nt = {Nt}, CFL = {round(CFL, 3)}"
         decorate_axis(
             ax,
             title=title,
@@ -282,7 +289,7 @@ def test_advection_4_5():
         dx = x_grid[1] - x_grid[0]
         CFL = abs(a) * dt/dx
         func_g = r"$g(x) = e^{-100(x-0.5)^2}$"
-        title = f"ConvDiff of {func_g} over {round(T, 2)} seconds\na = {a}, Nx = {Nx}, Nt = {Nt}, CFL = {round(CFL, 3)}"
+        title = f"Advection of {func_g} over {round(T, 2)} seconds\na = {a}, Nx = {Nx}, Nt = {Nt}, CFL = {round(CFL, 3)}"
         decorate_axis(
             ax1,
             title=title,
@@ -308,3 +315,45 @@ def test_advection_4_5():
 
 ### Section 5. The viscous Burgers' equation
 #       u_t + uu_x = d*u_xx
+
+def test_burgers():
+    """
+    ## Scenario
+    """
+
+    g = lambda x: np.exp(-100*(x - 0.5)**2)*1.5
+
+    # Burgers params [d, Nx, Nt, T]
+    params = [
+        [0.01, 250, 1500, 8],
+        [0.001, 450, 5600, 8],
+        [0.0001, 450, 5600, 8],
+        [0, 450, 5600, 1],
+    ]
+
+    for [d, Nx, Nt, T] in params:
+        x_grid, t_grid, U = solve_burgers(g, d, Nx, Nt, T)
+        [TT, XX] = np.meshgrid(t_grid, x_grid)
+
+        # Setup plot (solution vs time)
+        cmap = plt.colormaps["viridis"]
+        fig1, ax1 = plt.subplots(subplot_kw={"projection": "3d"})
+        ax1.view_init(90, 270, 0)
+
+        dt = t_grid[1] - t_grid[0]
+        dx = x_grid[1] - x_grid[0]
+        func_g = r"$g(x) = e^{-100(x-0.5)^2}$"
+        title = f"Burgers of {func_g} over {round(T, 2)} seconds\nd = {d}, Nx = {Nx}, Nt = {Nt}"
+        decorate_axis(
+            ax1,
+            title=title,
+            xlabel="Time",
+            ylabel="X",
+            zlabel="Temp",
+        )
+
+        Z = U.T
+        surface = ax1.plot_surface(TT, XX, Z, cmap=cmap)
+        fig1.colorbar(surface)
+
+        plt.show()
