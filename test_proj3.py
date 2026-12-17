@@ -41,7 +41,7 @@ def test_simple_diffusion(Nx = 20, Nt = 512, T = 0.4, Method=DiffusionSolver):
         title=title,
         xlabel="Time",
         ylabel="X",
-        zlabel="Temp",
+        zlabel="u(t, x)",
     )
 
     Z = U.T
@@ -117,7 +117,7 @@ def test_conv_diff_3_3():
             title=title,
             xlabel="Time",
             ylabel="X",
-            zlabel="Temp",
+            zlabel="u(t, x)",
         )
 
         Z = U.T
@@ -164,7 +164,7 @@ def test_conv_diff_3_3_cont():
             title=title,
             xlabel="Time",
             ylabel="X",
-            zlabel="Temp",
+            zlabel="u(t, x)",
         )
 
         Z = U.T
@@ -210,7 +210,7 @@ def test_advection_4_4():
             title=title,
             xlabel="Time",
             ylabel="X",
-            zlabel="Temp",
+            zlabel="u(t, x)",
         )
 
         Z = U.T
@@ -228,7 +228,7 @@ def test_advection_4_4_bad():
     """
 
     g = lambda x: np.exp(-100*(x - 0.5)**2)
-    Nx, Nt, T = 202, 800, 4.006
+    Nx, Nt, T = 202, 800, 4.001
 
     a_vals = [1]
     for a in a_vals:
@@ -250,7 +250,7 @@ def test_advection_4_4_bad():
             title=title,
             xlabel="Time",
             ylabel="X",
-            zlabel="Temp",
+            zlabel="u(t, x)",
         )
 
         Z = U.T
@@ -295,7 +295,7 @@ def test_advection_4_5():
             title=title,
             xlabel="Time",
             ylabel="X",
-            zlabel="Temp",
+            zlabel="u(t, x)",
         )
 
         Z = U.T
@@ -349,7 +349,7 @@ def test_burgers():
             title=title,
             xlabel="Time",
             ylabel="X",
-            zlabel="Temp",
+            zlabel="u(t, x)",
         )
 
         Z = U.T
