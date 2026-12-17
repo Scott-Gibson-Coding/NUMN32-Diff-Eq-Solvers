@@ -213,10 +213,6 @@ def solve_advection(
     t_grid = t_grid
     U = np.hstack([U, U[:,0].reshape(-1, 1)])
 
-    dx = x_grid[1] - x_grid[0]
-    dt = t_grid[1] - t_grid[0]
-    print(f"CFL Condition: {round(abs(a)*dt/dx, 4)} (<1)")
-
     return x_grid, t_grid, U, solver.RMS
 
 
@@ -269,8 +265,8 @@ class ViscousBurgersSolver(Solver):
         A = self.T_dx
         I = sparse_sp.eye(A.shape[0], format="csc")
         # Store (lu, piv) to pass to scipy lu_solve
-        self.lu_piv = sparse_spla.splu((I - d*dt/2*A).tocsc())
-        self.RHS_mat = (I + d*dt/2*A).tocsc()
+        self.lu_piv = sparse_spla.splu(I - d*dt/2*A)
+        self.RHS_mat = I + d*dt/2*A
 
     def _rotate_un(self, U):
         # Computes and returns U_minus, U, U_plus
