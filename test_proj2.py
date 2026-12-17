@@ -93,7 +93,7 @@ def test_bvp_both_dirichlet_convergence():
 
         # Global error (RMS)
         hs.append(dx)
-        errs.append(rms_norm(u - y_sol, N))
+        errs.append(rms_norm(u - y_sol, np.array([N])))
 
     # Plot errors
     ax.loglog(hs, errs, "o-", label="Solution Errors")
@@ -184,7 +184,7 @@ def test_bvp_mixed_dir_neu_convergence():
         # Compute global error (RMS)
         y_sol = np.array(y(grid))
         dir_neu_hs.append(dx)
-        dir_neu_errs.append(rms_norm(u_neu_right - y_sol, N))
+        dir_neu_errs.append(rms_norm(u_neu_right - y_sol, np.array([N])))
 
         # Solve Neu-Dir using FDM
         dx, grid, A, BCcorr = FDMd2dx2(L, Neumann(2), Dirichlet(2), N)
@@ -194,7 +194,7 @@ def test_bvp_mixed_dir_neu_convergence():
         # Compute global error (RMS)
         y_sol = np.array(y(grid))
         neu_dir_hs.append(dx)
-        neu_dir_errs.append(rms_norm(u_neu_left - y_sol, N))
+        neu_dir_errs.append(rms_norm(u_neu_left - y_sol, np.array([N])))
 
     # Plot errors
     ax.loglog(dir_neu_hs, np.array(dir_neu_errs) * 1.05, "o-", label="Solution Errors - Neumann (right)", alpha=0.4)

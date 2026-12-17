@@ -7,7 +7,6 @@ import scipy.integrate as si
 import matplotlib.pyplot as plt
 
 from plot import setup_plot, decorate_axis
-from utility import rms_norm
 
 from ivp import *
 from bvp import *

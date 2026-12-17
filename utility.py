@@ -8,7 +8,7 @@ from typing import get_args, Literal, TypeAlias
 
 # Override plt.show to do nothing, useful for running coverage tests so that you don't
 # have to manually close all plots.
-# plt.show = lambda: None
+plt.show = lambda: None
 
 ### UTILITY FUNCTIONS
 
