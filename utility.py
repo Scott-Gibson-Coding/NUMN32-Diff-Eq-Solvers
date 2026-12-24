@@ -4,28 +4,32 @@ import numpy as np
 import numpy.typing as t_np
 from typing import get_args, Literal, TypeAlias
 
-### TESTING UTILS
+# TESTING UTILS
 
 # Override plt.show to do nothing, useful for running coverage tests so that you don't
 # have to manually close all plots.
-plt.show = lambda: None
+# plt.show = lambda: None
 
-### UTILITY FUNCTIONS
+# UTILITY FUNCTIONS
+
 
 def rms_norm(x, N: int) -> float:
     """
+    ## Description
+
     Takes a np array and computes the RMS norm. Which is the Euclidean norm divided by the square root
     of the size of the array.
     """
 
     return np.linalg.norm(x) / np.sqrt(N)[0]
 
+
 def get_error(y1: t_np.NDArray, y2: t_np.NDArray, err_type: ErrorTypes = "absolute") -> float:
     """
     ## Description
 
     Returns the error between y1 and y2 using the 2-norm, `err_type` controls how the error is computed.
-    
+
     - "absolute" simply computes: ||y1 - y2||.
     - "relative" computes the error relative to `y2`, the "expected" value: (||y1 - y2||/||y2||).
     set use_absolute
@@ -47,6 +51,7 @@ def get_error(y1: t_np.NDArray, y2: t_np.NDArray, err_type: ErrorTypes = "absolu
             # Default to "absolute"
             return norm(y1 - y2)
 
+
 def check_literal(value: any, L, err_str=None):
     """
     ## Description
@@ -66,7 +71,7 @@ def check_literal(value: any, L, err_str=None):
         raise ValueError(err_str)
 
 
-### LITERAL TYPES
+# LITERAL TYPES
 
 # Types of error calculations, usually some combination of absolute
 # and relative errors.

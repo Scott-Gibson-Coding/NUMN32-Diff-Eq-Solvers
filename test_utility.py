@@ -3,7 +3,8 @@ import numpy as np
 
 from utility import get_error, check_literal, ErrorTypes
 
-### Tests for check_literal()
+# Tests for check_literal()
+
 
 def test_check_literal():
     """
@@ -23,7 +24,7 @@ def test_check_literal():
         check_literal(bug, ErrorTypes)
 
 
-### Tests for get_error
+# Tests for get_error
 
 def test_get_error_2_norm():
     """
@@ -39,6 +40,7 @@ def test_get_error_2_norm():
     assert get_error(y1, y2) == pytest.approx(np.sqrt(2))
     assert get_error(y1, y2) == pytest.approx(get_error(y1, y2, "relative"))
 
+
 def test_get_error_relative():
     """
     ## Scenario
@@ -46,7 +48,7 @@ def test_get_error_relative():
     Test that the relative error is less than the absolute error if `||y2|| > 1`, and larger
     if `||y2|| < 1`.
     """
-    
+
     y1 = np.array([0.234, 0.57])
     y2 = np.array([3.4, -1.2])
 

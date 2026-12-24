@@ -1,4 +1,4 @@
-### Project 3 - Partial Differential Equations (Parabolic / Hyperbolic)
+# Project 3 - Partial Differential Equations (Parabolic / Hyperbolic)
 
 import time as time
 import numpy as np
@@ -13,16 +13,16 @@ from bvp import *
 from pde import *
 
 
-### Section 2. The diffusion equation
+# Section 2. The diffusion equation
 #       u_t = u_xx
-def test_simple_diffusion(Nx = 20, Nt = 512, T = 0.4, Method=DiffusionSolver):
+def test_simple_diffusion(Nx=20, Nt=512, T=0.4, Method=DiffusionSolver):
     """
     ## Scenario
 
     Test that the diffusion solver works on a simple initial condition.
     """
 
-    g = lambda x: x**0.7*(1-x)**1.9
+    def g(x): return x**0.7*(1-x)**1.9
 
     x_grid, t_grid, U = solve_diffusion(g=g, Nx=Nx, Nt=Nt, T=T, Method=Method)
 
@@ -49,6 +49,7 @@ def test_simple_diffusion(Nx = 20, Nt = 512, T = 0.4, Method=DiffusionSolver):
 
     plt.show()
 
+
 def test_simple_diffusion_unstable():
     """
     ## Scenario
@@ -56,9 +57,12 @@ def test_simple_diffusion_unstable():
     Test the simple diffusion again, but with an unstable timestep.
     """
 
-    test_simple_diffusion(Nx=20, Nt=350, T=0.4) # Stable curve
-    test_simple_diffusion(Nx=20, Nt=347, T=0.4) # Blows up when the values get too low
-    test_simple_diffusion(Nx=20, Nt=340, T=0.4) # Blows up towards positive infinity
+    test_simple_diffusion(Nx=20, Nt=350, T=0.4)  # Stable curve
+    # Blows up when the values get too low
+    test_simple_diffusion(Nx=20, Nt=347, T=0.4)
+    # Blows up towards positive infinity
+    test_simple_diffusion(Nx=20, Nt=340, T=0.4)
+
 
 def test_simple_diffusion_trapezoidal():
     """
@@ -66,11 +70,11 @@ def test_simple_diffusion_trapezoidal():
 
     Test the simple diffusion again, using the Crank-Nicolson (trapezoidal) method.
     """
-    
-    test_simple_diffusion(Nx = 1000, Nt = 100, T = 0.4, Method=CrankNicolson)
+
+    test_simple_diffusion(Nx=1000, Nt=100, T=0.4, Method=CrankNicolson)
 
 
-### Section 3. The convection-diffusion equation
+# Section 3. The convection-diffusion equation
 #       u_t + a*u_x = d*u_xx
 
 def test_conv_diff_3_3():
@@ -85,16 +89,16 @@ def test_conv_diff_3_3():
         [a = 0.5, d = 0]
     """
 
-    g = lambda x: np.exp(-100*(x - 0.5)**2)
+    def g(x): return np.exp(-100*(x - 0.5)**2)
     Nx, Nt = 50, 80
     Method = ConvDiffSolver
 
     # Conditions [a, d, T]
     conds = [
-        [0, 0.5, 1], 
-        [1, 0.1, 1], 
-        [-1, 0.1, 1], 
-        [0.7, 0.025, 1], 
+        [0, 0.5, 1],
+        [1, 0.1, 1],
+        [-1, 0.1, 1],
+        [0.7, 0.025, 1],
         [0.5, 0, 6]
     ]
     for [a, d, T] in conds:
@@ -125,6 +129,7 @@ def test_conv_diff_3_3():
 
         plt.show()
 
+
 def test_conv_diff_3_3_cont():
     """
     ## Scenario
@@ -139,7 +144,7 @@ def test_conv_diff_3_3_cont():
         [a = 0.5, d = 0]
     """
 
-    g = lambda x: x**0.42*(1-x)**1.7
+    def g(x): return x**0.42*(1-x)**1.7
     Nx, Nt, T = 100, 200, 4
     Method = ConvDiffSolver
 
@@ -171,9 +176,9 @@ def test_conv_diff_3_3_cont():
         fig.colorbar(surface)
 
         plt.show()
-    
 
-### Section 4. The advection equation
+
+# Section 4. The advection equation
 #       u_t + a*u_x = 0
 
 def test_advection_4_4():
@@ -186,7 +191,7 @@ def test_advection_4_4():
     Test this works for both positive and negative `a`.
     """
 
-    g = lambda x: np.exp(-100*(x - 0.5)**2)
+    def g(x): return np.exp(-100*(x - 0.5)**2)
     Nx, Nt, T = 40, 250, 10
 
     a_vals = [0.5, -0.5]
@@ -218,6 +223,7 @@ def test_advection_4_4():
 
         plt.show()
 
+
 def test_advection_4_4_bad():
     """
     ## Scenario
@@ -226,7 +232,7 @@ def test_advection_4_4_bad():
     the CFL number to exceed 1.
     """
 
-    g = lambda x: np.exp(-100*(x - 0.5)**2)
+    def g(x): return np.exp(-100*(x - 0.5)**2)
     Nx, Nt, T = 202, 800, 4.001
 
     a_vals = [1]
@@ -253,10 +259,12 @@ def test_advection_4_4_bad():
         )
 
         Z = U.T
-        surface = ax.plot_surface(TT, XX, Z, cmap=cmap, vmin=np.nanmin(Z), vmax=np.nanmax(Z))
+        surface = ax.plot_surface(
+            TT, XX, Z, cmap=cmap, vmin=np.nanmin(Z), vmax=np.nanmax(Z))
         fig.colorbar(surface)
 
         plt.show()
+
 
 def test_advection_4_5():
     """
@@ -266,7 +274,7 @@ def test_advection_4_5():
     Also, show the plot of the RMS norm of the approximations over time.
     """
 
-    g = lambda x: np.exp(-100*(x - 0.5)**2)
+    def g(x): return np.exp(-100*(x - 0.5)**2)
 
     # Advection params [a, Nx, Nt, T]
     params = [
@@ -312,15 +320,16 @@ def test_advection_4_5():
 
         plt.show()
 
-### Section 5. The viscous Burgers' equation
+# Section 5. The viscous Burgers' equation
 #       u_t + uu_x = d*u_xx
+
 
 def test_burgers():
     """
     ## Scenario
     """
 
-    g = lambda x: np.exp(-100*(x - 0.5)**2)*1.5
+    def g(x): return np.exp(-100*(x - 0.5)**2)*1.5
 
     # Burgers params [d, Nx, Nt, T]
     params = [

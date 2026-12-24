@@ -1,6 +1,6 @@
-### Project 0 - Test and plot scenarios for Explicit/Implicit Euler methods on
+# Project 0 - Test and plot scenarios for Explicit/Implicit Euler methods on
 #               the Linear Test Equation: y' = Ay
-#             
+#
 #               Additionally plot scenarios with the Trapezoidal Rule which should
 #               demonstrate better error growth.
 
@@ -11,12 +11,13 @@ from ivp import *
 from ivp_run import *
 from plot import setup_plot
 
-### Testing the LTE class is set up properly
+# Testing the LTE class is set up properly
+
 
 def test_lte_exact(cycles: float = 2, damping: float = 0.):
     """
     ## Scenario
-    
+
     Test that the LTE `exact()` function is working as expected for a known linear equation
     with given initial value.
 
@@ -48,22 +49,23 @@ def test_lte_exact(cycles: float = 2, damping: float = 0.):
     )
 
     # Plot data
-    ax.plot(ys[:,0], ys[:,1])
+    ax.plot(ys[:, 0], ys[:, 1])
     # Decorate plot
     ax.set_aspect("equal", adjustable="datalim")
     plt.show()
 
+
 def test_lte_exact_with_damping():
     """
     ## Scenario
-    
+
     Test the exact solution of the LTE spirals towards the origin as expected.
     """
-    
+
     test_lte_exact(cycles=12, damping=-0.05)
 
 
-### Comparing methods approximations of the Linear Test Equation
+# Comparing methods approximations of the Linear Test Equation
 
 def test_run_ivp_methods():
     """
@@ -123,6 +125,7 @@ def test_run_ivp_methods():
     ax3.legend(loc="upper right")
     plt.show()
 
+
 def test_approx_solutions_scalar():
     """
     ## Scenario
@@ -151,6 +154,7 @@ def test_approx_solutions_scalar():
 
     ax.legend(loc="upper right")
     plt.show()
+
 
 def test_approx_solutions_2x2():
     """
@@ -181,6 +185,7 @@ def test_approx_solutions_2x2():
     ax.legend(loc="upper right")
     plt.show()
 
+
 def test_approx_solutions_2x2_2():
     """
     ## Scenario
@@ -209,6 +214,7 @@ def test_approx_solutions_2x2_2():
 
     ax.legend(loc="upper right")
     plt.show()
+
 
 def test_approx_solutions_3x3():
     """
@@ -239,6 +245,7 @@ def test_approx_solutions_3x3():
     ax.legend(loc="upper right")
     plt.show()
 
+
 def test_run_mult_ivp_method():
     # Scalar cases
     y0s = np.linspace(-5, 5, 10).reshape(-1, 1)
@@ -247,7 +254,7 @@ def test_run_mult_ivp_method():
     # 2x2 cases
     # x, y = np.linspace(-5, 5, 8), np.linspace(-5, 5, 4)
     # X, Y = np.meshgrid(x, y, indexing="ij")
-    
+
     # y0s = np.column_stack((X.ravel(), Y.ravel()))
     # A = np.array([[-1, 1], [1, -3]])
 
@@ -269,7 +276,7 @@ def test_run_mult_ivp_method():
     plt.show()
 
 
-### Visualizing Error Against Time
+# Visualizing Error Against Time
 
 def test_err_vs_time_methods():
     """
@@ -311,10 +318,11 @@ def test_err_vs_time_methods():
         err_type="relative",
         **kwargs,
     )
-    
+
     ax1.legend(loc="upper right")
     ax2.legend(loc="upper right")
     plt.show()
+
 
 def test_err_vs_time_ivps():
     """
@@ -329,9 +337,10 @@ def test_err_vs_time_ivps():
     """
 
     def label_gen(Method: type[Solver], ivp: IVP):
-        return f"y0={ivp.y0[0]}, λ={ivp.A[0,0]}"
+        return f"y0={ivp.y0[0]}, λ={ivp.A[0, 0]}"
 
-    ivps = [LTE(t0=0, T=4, y0=np.array([2]), A=np.array([[lamb]])) for lamb in [-10, -5, -1, 1, 5, 10]]
+    ivps = [LTE(t0=0, T=4, y0=np.array([2]), A=np.array([[lamb]]))
+            for lamb in [-10, -5, -1, 1, 5, 10]]
     N = 100
 
     Method = ExplicitEuler
@@ -365,11 +374,11 @@ def test_err_vs_time_ivps():
 
     ax1.legend(loc="upper right")
     ax2.legend(loc="upper right")
-    
+
     plt.show()
 
 
-### Visualizing Error Against [h = (t_{n+1} - t_{n})]
+# Visualizing Error Against [h = (t_{n+1} - t_{n})]
 
 def test_err_vs_h_methods():
     """
@@ -420,6 +429,7 @@ def test_err_vs_h_methods():
     ax2.legend(loc="upper right")
     plt.show()
 
+
 def test_err_vs_h_ivps():
     """
     ## Scenario
@@ -430,9 +440,10 @@ def test_err_vs_h_ivps():
     """
 
     def label_gen(Method: type[Solver], ivp: IVP):
-        return f"y0={ivp.y0[0]}, λ={ivp.A[0,0]}"
+        return f"y0={ivp.y0[0]}, λ={ivp.A[0, 0]}"
 
-    ivps = [LTE(t0=0, T=4, y0=np.array([2]), A=np.array([[lamb]])) for lamb in [-10, -5, -1, 1, 5, 10]]
+    ivps = [LTE(t0=0, T=4, y0=np.array([2]), A=np.array([[lamb]]))
+            for lamb in [-10, -5, -1, 1, 5, 10]]
     Ns = 2**np.arange(2, 16)
 
     Method = TrapezoidalEuler
@@ -463,20 +474,20 @@ def test_err_vs_h_ivps():
         err_type="relative",
         **kwargs,
     )
-    
+
     ax1.legend(loc="upper right")
     ax2.legend(loc="upper right")
     plt.show()
 
 
-### Test multiple integration calls
+# Test multiple integration calls
 
 def test_mult_integration():
     ivp = LTE(t0=0, T=1, y0=np.array([1, 1]), A=np.array([[-1, 1], [1, -3]]))
     N = 20
-    
+
     solvers: list[Solver] = [
-        ExplicitEuler(ivp, N), 
+        ExplicitEuler(ivp, N),
         ImplicitEuler(ivp, N),
         TrapezoidalEuler(ivp, N),
         RK4(ivp, N),

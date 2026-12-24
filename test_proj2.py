@@ -1,6 +1,6 @@
-### Project 2 - Boundary Value Problems
+# Project 2 - Boundary Value Problems
 
-### The Runge-Kutta RK4 method
+# The Runge-Kutta RK4 method
 
 import time as time
 import numpy as np
@@ -14,14 +14,18 @@ from utility import rms_norm
 
 from bvp import *
 
+
 def y_sin_cos(x):
     # Sample real solution of `y` using sin and cos
     return 4*np.sin(x/2) + 2*np.cos(x)
+
+
 def y_sin_cos_pp(x):
     # Sin/Cos second derivative
     return -1 * np.sin(x/2) - 2*np.cos(x)
 
-### Simple Linear 2 point Boundary Value Problem
+# Simple Linear 2 point Boundary Value Problem
+
 
 def test_bvp_both_dirichlet():
     """
@@ -52,13 +56,14 @@ def test_bvp_both_dirichlet():
 
     ax.plot(x, y, color="green", label="Real solution", alpha=0.5)
     ax.plot(
-        np.concat([np.array([0]), grid, np.array([L])]), 
-        np.concat([np.array([bc_left.value]), u, np.array([bc_right.value])]), 
+        np.concat([np.array([0]), grid, np.array([L])]),
+        np.concat([np.array([bc_left.value]), u, np.array([bc_right.value])]),
         color="orange", label=f"FDM | Dir-Dir | {N=}", linestyle="--", alpha=0.9,
     )
 
     ax.legend(loc="upper right")
     plt.show()
+
 
 def test_bvp_both_dirichlet_convergence():
     """
@@ -101,10 +106,12 @@ def test_bvp_both_dirichlet_convergence():
     # Plot comparison line
     offset = 1.5
     ref_line = offset * errs[0] * (hs / hs[0]) ** (2)
-    ax.loglog(hs, ref_line, "--", label=r"$\mathcal{O}(\mu^2)$", color="orange")
+    ax.loglog(hs, ref_line, "--",
+              label=r"$\mathcal{O}(\mu^2)$", color="orange")
 
     ax.legend(loc="upper right")
     plt.show()
+
 
 def test_bvp_mixed_dir_neu():
     """
@@ -152,6 +159,7 @@ def test_bvp_mixed_dir_neu():
     ax.legend(loc="upper right")
     plt.show()
 
+
 def test_bvp_mixed_dir_neu_convergence():
     """
     ## Scenario
@@ -197,25 +205,28 @@ def test_bvp_mixed_dir_neu_convergence():
         neu_dir_errs.append(rms_norm(u_neu_left - y_sol, np.array([N])))
 
     # Plot errors
-    ax.loglog(dir_neu_hs, np.array(dir_neu_errs) * 1.05, "o-", label="Solution Errors - Neumann (right)", alpha=0.4)
-    ax.loglog(neu_dir_hs, np.array(neu_dir_errs) * 0.95, "o-", label="Solution Errors - Neumann (left)", alpha=0.4)
+    ax.loglog(dir_neu_hs, np.array(dir_neu_errs) * 1.05, "o-",
+              label="Solution Errors - Neumann (right)", alpha=0.4)
+    ax.loglog(neu_dir_hs, np.array(neu_dir_errs) * 0.95, "o-",
+              label="Solution Errors - Neumann (left)", alpha=0.4)
 
     # Plot comparison line
     offset = 1.2
     ref_line = offset * neu_dir_errs[1] * (neu_dir_hs / neu_dir_hs[1]) ** (2)
-    ax.loglog(neu_dir_hs, ref_line, "--", label=r"$\mathcal{O}(\mu^2)$", color="orange")
+    ax.loglog(neu_dir_hs, ref_line, "--",
+              label=r"$\mathcal{O}(\mu^2)$", color="orange")
 
     ax.legend(loc="upper right")
     plt.show()
 
 
-### The Beam Equation
+# The Beam Equation
 
 def test_beam_equation():
     L = 10
     E = 1.9e11
-    I = lambda x: 0.001 * (3 - 2*(np.cos(np.pi*x/L)**12))
-    q = lambda _: -50_000
+    def I(x): return 0.001 * (3 - 2*(np.cos(np.pi*x/L)**12))
+    def q(_): return -50_000
 
     N = 999
 
@@ -233,7 +244,7 @@ def test_beam_equation():
     plt.show()
 
 
-### Sturm Liouville Problems
+# Sturm Liouville Problems
 
 def test_simple_SL_reference():
     """
@@ -246,8 +257,8 @@ def test_simple_SL_reference():
     clarity.
     """
 
-    p = lambda x: np.ones_like(x)
-    q = lambda x: np.zeros_like(x)
+    def p(x): return np.ones_like(x)
+    def q(x): return np.zeros_like(x)
     N = 499
     k = 3
 
@@ -256,7 +267,8 @@ def test_simple_SL_reference():
     bc_left = Dirichlet(0)
     bc_right = Neumann(0)
 
-    E, V, dx, grid, A, BCcorr = fdm_sturm_liouville(N, k, bc_left, bc_right, p, q)
+    E, V, dx, grid, A, BCcorr = fdm_sturm_liouville(
+        N, k, bc_left, bc_right, p, q)
     grid = np.concat([np.array([0]), grid, np.array([1])])
 
     fig, ax = setup_plot(
@@ -267,7 +279,7 @@ def test_simple_SL_reference():
 
     for i in range(k):
         e = E[i]
-        v = V[:,i]
+        v = V[:, i]
 
         # Rescale e to 1 using the infinity norm
         vn = np.max(np.abs(v))
@@ -301,6 +313,7 @@ def test_simple_SL_reference():
     ax.legend(loc="center right")
     plt.show()
 
+
 def test_simple_SL_error_convergence():
     """
     ## Scenario
@@ -315,24 +328,25 @@ def test_simple_SL_error_convergence():
         i = np.arange(1, k+1)
         return -1/4*((2*i-1)**2)*(np.pi**2)
 
-    p = lambda x: np.ones_like(x)
-    q = lambda x: np.zeros_like(x)
+    def p(x): return np.ones_like(x)
+    def q(x): return np.zeros_like(x)
 
     bc_left = Dirichlet(0)
     bc_right = Neumann(0)
 
-    E_499, V_499, dx_499, _, _, _ = fdm_sturm_liouville(499, 3, bc_left, bc_right, p, q)
+    E_499, V_499, dx_499, _, _, _ = fdm_sturm_liouville(
+        499, 3, bc_left, bc_right, p, q)
 
     title = f"y'' = y - Sturm Liouville Eigenvalue (3) Error\n" + \
-            f"[N = 499] Eigs = {", ".join([str(x) for x in np.round(E_499, 8)])}\n" + \
-            f"[N = 499] dx = {dx_499:.6e}\n"
+        f"[N = 499] Eigs = {", ".join([str(x) for x in np.round(E_499, 8)])}\n" + \
+        f"[N = 499] dx = {dx_499:.6e}\n"
     fig, ax = setup_plot(
         title=title,
         xlabel="dx",
         ylabel="error",
     )
 
-    Ns= 2**np.arange(2, 12)
+    Ns = 2**np.arange(2, 12)
     k = 3
 
     E_true = get_real_eigs(k=3)
@@ -348,13 +362,14 @@ def test_simple_SL_error_convergence():
     # Plot comparison line
     offset = 1.5
     ref_line = offset * errs[0] * (dxs / dxs[0]) ** (2)
-    ax.loglog(dxs, ref_line, "--", label=r"$\mathcal{O}(\mu^2)$", color="orange")
+    ax.loglog(dxs, ref_line, "--",
+              label=r"$\mathcal{O}(\mu^2)$", color="orange")
 
     ax.legend(loc="upper right")
     plt.show()
 
 
-### The Schrödinger Equation
+# The Schrödinger Equation
 
 def test_simple_schro(N: int = 49, k: int = 3, V: function = lambda x: np.zeros_like(x)):
     """
@@ -381,17 +396,20 @@ def test_simple_schro(N: int = 49, k: int = 3, V: function = lambda x: np.zeros_
     C = np.sqrt(N)*8
     D = N*12
 
-    ax2.plot(grid, V(grid), color="purple", alpha=0.7, label="Potential Energy")
+    ax2.plot(grid, V(grid), color="purple",
+             alpha=0.7, label="Potential Energy")
 
     for i in range(k):
         E = -E_vals[i]
 
         E_line = np.ones_like(grid) * E
-        y = np.concat([np.array([0]), Psi[:,i], np.array([0])])
+        y = np.concat([np.array([0]), Psi[:, i], np.array([0])])
 
         # Plot a horizontal line for the "energy level"
-        ax1.plot(grid, E_line, linestyle="--", color="gray", alpha=0.7, label=f"{E:.3f}")
-        ax2.plot(grid, E_line, linestyle="--", color="gray", alpha=0.7, label=f"{E:.3f}")
+        ax1.plot(grid, E_line, linestyle="--",
+                 color="gray", alpha=0.7, label=f"{E:.3f}")
+        ax2.plot(grid, E_line, linestyle="--",
+                 color="gray", alpha=0.7, label=f"{E:.3f}")
 
         # Plot the actual eigenmode
         ax1.plot(grid, np.sign(y[1])*C*(y) + E, label=f"psi + {E:.3f}")
@@ -401,17 +419,20 @@ def test_simple_schro(N: int = 49, k: int = 3, V: function = lambda x: np.zeros_
     fig2.legend(loc="upper right")
     plt.show()
 
+
 def test_schro_5_3_a():
     def fn_a(x):
         return 700 * (0.5 - np.abs(x - 0.5))
 
     test_simple_schro(N=2500, k=7, V=fn_a)
 
+
 def test_schro_5_3_b():
     def fn_b(x):
         return 800 * (np.sin(np.pi*x)**2)
-    
+
     test_simple_schro(N=2500, k=8, V=fn_b)
+
 
 def test_schro_3_wave():
     # Note: Created three isolated wells, but it seems the tunneling phenomena did not
@@ -419,8 +440,9 @@ def test_schro_3_wave():
     # equal in size.
     def fn_c(x):
         return 2500 * (np.sin(2*np.pi*x)**2)
-    
+
     test_simple_schro(N=1000, k=6, V=fn_c)
+
 
 def test_schro_4_wave():
     # Note: Created three isolated wells, but it seems the tunneling phenomena did not
@@ -428,5 +450,5 @@ def test_schro_4_wave():
     # equal in size.
     def fn_d(x):
         return 2400 * (np.cos(3*np.pi*x)**2)
-    
+
     test_simple_schro(N=1200, k=6, V=fn_d)

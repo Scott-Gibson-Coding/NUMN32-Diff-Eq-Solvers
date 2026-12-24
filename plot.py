@@ -1,13 +1,14 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
+
 def decorate_axis(
-        ax: plt.Axes,
-        title = "",
-        xlabel = "",
-        ylabel = "",
-        zlabel = "",
-    ):
+    ax: plt.Axes,
+    title="",
+    xlabel="",
+    ylabel="",
+    zlabel="",
+):
     """
     ## Description
 
@@ -22,6 +23,7 @@ def decorate_axis(
         ax.set_ylabel(ylabel, fontsize=12, fontweight=700)
     if zlabel:
         ax.set_zlabel(zlabel, fontsize=12, fontweight=700)
+
 
 def setup_plot(
         title="",
@@ -59,5 +61,5 @@ def setup_plot(
 
     # Draw light grid lines
     ax.grid(True, "both", linestyle="--", color="gray", alpha=0.4)
-    
+
     return fig, ax

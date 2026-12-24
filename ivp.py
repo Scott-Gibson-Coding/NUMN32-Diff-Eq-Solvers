@@ -6,6 +6,7 @@ from utility import get_error, check_literal, ErrorTypes
 
 ### IVP CLASSES ###
 
+
 class IVP():
     # Stores initial conditions, and ODE.
     def __init__(self, t0, T, y0):
@@ -21,6 +22,7 @@ class IVP():
         # Return the exact solution at time t if it is known
         raise NotImplementedError("Subclasses should implement this function!")
 
+
 class LTE(IVP):
     # Linear Test Equation
     # Inherits from IVP to support a linear operator A.
@@ -34,6 +36,7 @@ class LTE(IVP):
     def exact(self, t):
         # Compute e^(tA)*y0
         return sp_alg.expm(t*self.A) @ self.y0
+
 
 class LotkaVolterra(IVP):
     def __init__(self, t0, T, y0, a, b, c, d):
@@ -56,6 +59,7 @@ class LotkaVolterra(IVP):
         x, y = u[0], u[1]
         return c*x + b*y - d*np.log(x) - a*np.log(y)
 
+
 class VanderPol(IVP):
     def __init__(self, t0, T, y0, mu):
         # Vanderpol is also R2 -> R2, y0 should be a 2-vector
@@ -70,16 +74,17 @@ class VanderPol(IVP):
 
 ### SOLVER CLASSES ###
 
+
 class Solver():
     # Handles the time-stepping process, given an IVP instance
     def __init__(self, ivp: IVP, N: int = 100, tol: float = 1e-4, adaptive: bool = False):
-        self.ivp = ivp # Initial value problem
-        self.u = ivp.y0 # Current step approximation
-        self.N = N # Discretization intervals
-        self.h = (ivp.T - ivp.t0) / N # Interval length for a fixed grid
-        self.tol = tol # Goal error tolerance
-        self.adaptive = adaptive # Set to False to ensure a fixed grid
-        self.solved = False # Dynamically set to True if the problem has already been integrated
+        self.ivp = ivp  # Initial value problem
+        self.u = ivp.y0  # Current step approximation
+        self.N = N  # Discretization intervals
+        self.h = (ivp.T - ivp.t0) / N  # Interval length for a fixed grid
+        self.tol = tol  # Goal error tolerance
+        self.adaptive = adaptive  # Set to False to ensure a fixed grid
+        self.solved = False  # Dynamically set to True if the problem has already been integrated
 
         if not adaptive:
             # Fixed grid size
@@ -117,6 +122,7 @@ class Solver():
         # integrating again.
         raise NotImplementedError("Subclasses should implement this function!")
 
+
 class ExplicitEuler(Solver):
     def __init__(self, ivp, N):
         super().__init__(ivp, N)
@@ -128,14 +134,15 @@ class ExplicitEuler(Solver):
         solution = self.check_solved()
         if solution is not None:
             return solution
-        
-        self.us[0,:] = self.u
+
+        self.us[0, :] = self.u
         for i in range(self.N):
             self.u = self.step(self.grid[i], self.u)
-            self.us[i+1,:] = self.u
-            
+            self.us[i+1, :] = self.u
+
         self.solved = True
         return self.us
+
 
 class ImplicitEuler(Solver):
     """
@@ -166,13 +173,14 @@ class ImplicitEuler(Solver):
         if solution is not None:
             return solution
 
-        self.us[0,:] = self.u
+        self.us[0, :] = self.u
         for i in range(self.N):
             self.u = self.step(self.grid[i], self.u)
-            self.us[i+1,:] = self.u
+            self.us[i+1, :] = self.u
 
         self.solved = True
         return self.us
+
 
 class TrapezoidalEuler(Solver):
     """
@@ -180,7 +188,7 @@ class TrapezoidalEuler(Solver):
 
     Only setup to work with the Linear Test Equation (LTE) class. Uses the linear system
     `A` directly to compute the next step.
-    
+
     Note: Using LU decomp provided a speedup of slightly over 2x.
     """
 
@@ -205,14 +213,15 @@ class TrapezoidalEuler(Solver):
         solution = self.check_solved()
         if solution is not None:
             return solution
-        
-        self.us[0,:] = self.u
+
+        self.us[0, :] = self.u
         for i in range(self.N):
             self.u = self.step(self.grid[i], self.u)
-            self.us[i+1,:] = self.u
+            self.us[i+1, :] = self.u
 
         self.solved = True
         return self.us
+
 
 class RK4(Solver):
     def __init__(self, ivp, N):
@@ -226,32 +235,34 @@ class RK4(Solver):
         Y2 = ivp.f(tn + h/2, un + h/2*Y1)
         Y3 = ivp.f(tn + h/2, un + h/2*Y2)
         Y4 = ivp.f(tn + h, un + h*Y3)
-        
+
         return un + h/6 * (Y1 + 2*Y2 + 2*Y3 + Y4)
 
     def integrate(self):
         solution = self.check_solved()
         if solution is not None:
             return solution
-        
-        self.us[0,:] = self.u
+
+        self.us[0, :] = self.u
         for i in range(self.N):
             self.u = self.step(self.grid[i], self.u)
-            self.us[i+1,:] = self.u
+            self.us[i+1, :] = self.u
 
         self.solved = True
         return self.us
+
 
 class RK34(Solver):
     def __init__(self, ivp: IVP, tol: float = 1e-4):
         super().__init__(ivp=ivp, tol=tol, adaptive=True)
 
-        self.k = 4 # Order of convergence
-        self.errest = None # Current local error
-        self.errestold = self.tol # Last step local error
+        self.k = 4  # Order of convergence
+        self.errest = None  # Current local error
+        self.errestold = self.tol  # Last step local error
 
         # Compute starting step size
-        self.h = np.abs(self.ivp.T - self.ivp.t0)*(self.tol**(1/self.k))/(100*(1+np.linalg.norm(self.ivp.f(self.ivp.t0,self.ivp.y0))))
+        self.h = np.abs(self.ivp.T - self.ivp.t0)*(self.tol**(1/self.k)) / \
+            (100*(1+np.linalg.norm(self.ivp.f(self.ivp.t0, self.ivp.y0))))
 
     def newstep(self):
         tol = self.tol
@@ -276,16 +287,16 @@ class RK34(Solver):
 
         # Store local error compared to RK4 using 2-norm: l_{n+1}
         self.errest = np.linalg.norm(h/6*(2*Y2 + Z3 - 2*Y3 - Y4))
-        
+
         return un + h/6 * (Y1 + 4*Y2 + Z3)
 
     def integrate(self):
         solution = self.check_solved()
         if solution is not None:
             return solution
-        
+
         tn = self.ivp.t0
-        
+
         # Init grid and us with starting point
         self.grid.append(tn)
         self.us.append(self.u)
@@ -305,7 +316,7 @@ class RK34(Solver):
                 tn += self.h
             else:
                 tn = self.ivp.T
-            
+
             self.grid.append(tn)
             self.us.append(self.u)
 
@@ -321,6 +332,7 @@ class RK34(Solver):
 
 ### EVALUATOR CLASSES ###
 
+
 class Evaluator():
     def __init__(self, ivp: IVP, Solver: Solver):
         self.ivp = ivp
@@ -328,16 +340,17 @@ class Evaluator():
 
     def errvstime(self, N, err_type: ErrorTypes = "absolute"):
         check_literal(err_type, ErrorTypes)
-        
+
         solver = self.Solver(self.ivp, N)
         grid = solver.grid
         us = solver.integrate()
         ys = np.zeros(us.shape)
 
         for i, tk in enumerate(grid):
-            ys[i,:] = self.ivp.exact(tk)
+            ys[i, :] = self.ivp.exact(tk)
 
-        errs = np.array([get_error(us[i], ys[i], err_type) for i in range(N + 1)])
+        errs = np.array([get_error(us[i], ys[i], err_type)
+                        for i in range(N + 1)])
         return errs, grid
 
     def errvsh(self, Ns, err_type: ErrorTypes = "absolute"):

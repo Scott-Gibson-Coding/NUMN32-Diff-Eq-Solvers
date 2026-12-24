@@ -2,13 +2,14 @@ import numpy as np
 import scipy.sparse as sparse_sp
 import scipy.sparse.linalg as sparse_spla
 
-### BOUNDARY CONDITIONS
+# BOUNDARY CONDITIONS
+
 
 class BC():
     """
     Boundary condition
     """
-    
+
     def __init__(self, value):
         self.value = value
 
@@ -63,11 +64,12 @@ class BC():
         """
         raise NotImplementedError("Expect boundary conditions to modify this")
 
+
 class Dirichlet(BC):
     """
     Dirichlet boundary condition: `Dirichlet(3) --> y(x) = 3`
     """
-    
+
     def __init__(self, value):
         super().__init__(value)
 
@@ -89,6 +91,7 @@ class Dirichlet(BC):
         # No needed modifications to A
         return A, BCcorr
 
+
 class Neumann(BC):
     """
     Neumann boundary condition: `Neumann(3) --> y'(x) = 3`
@@ -101,7 +104,7 @@ class Neumann(BC):
 
     def get_offset(self):
         return 1/2
-    
+
     def update(self, dx, A, BCcorr, dir):
         self._check_dir(dir)
 
@@ -126,6 +129,7 @@ class Neumann(BC):
 
         return A, BCcorr
 
+
 class Robin(BC):
     """
     Robin boundary condition: `Robin(a, b, 3) --> a*y(x) + b*y'(x) = 3`
@@ -137,7 +141,7 @@ class Robin(BC):
         self.b = b
 
 
-### Finite Difference Method Construction
+# Finite Difference Method Construction
 
 # TODO Could be a good idea to have the 1/2*dx divided into the coefficient matrix A. This way,
 # the caller does not need to manually multiply it into the RHS.
@@ -193,6 +197,8 @@ def FDMddx(L: float, BCleft: BC, BCright: BC, N: int = 100):
 
 # TODO Could be a good idea to have the 1/dx^2 divided into the coefficient matrix A. This way,
 # the caller does not need to manually multiply it into the RHS.
+
+
 def FDMd2dx2(L: float, BCleft: BC, BCright: BC, N: int = 100):
     """
     Compute the Finite Difference Method (FDM) discretization.
@@ -244,15 +250,16 @@ def FDMd2dx2(L: float, BCleft: BC, BCright: BC, N: int = 100):
 
     return dx, grid, A, BCcorr
 
-### Beam Equation Solver
+# Beam Equation Solver
+
 
 def solve_beam(
-        N: int, 
-        L: float, 
-        E: float,
-        I: function = lambda x: 0,
-        q: function = lambda x: 0,
-    ):
+    N: int,
+    L: float,
+    E: float,
+    I: function = lambda x: 0,
+    q: function = lambda x: 0,
+):
     """
     Solves the Beam Equation using finite differences, assumes Dirichlet conditions
     0 at both ends of the beam, simulating that the beam is supported at both ends.
@@ -275,6 +282,7 @@ def solve_beam(
 
     def M_pp(x):
         return q(x)
+
     def Mu_pp(M, x):
         return M / (E * I(x))
 
@@ -296,22 +304,23 @@ def solve_beam(
 
     return grid, M, Mu
 
-### Sturm-Liouville Eigenvalue Solver
+# Sturm-Liouville Eigenvalue Solver
+
 
 def fdm_sturm_liouville(
-        N: int,
-        k: int,
-        BCleft: BC,
-        BCright: BC,
-        p: function = lambda x: 0,
-        q: function = lambda x: 0,
-    ):
+    N: int,
+    k: int,
+    BCleft: BC,
+    BCright: BC,
+    p: function = lambda x: 0,
+    q: function = lambda x: 0,
+):
     """
     Approximates eigenvalues for d/dx(p(x) y') + q(x)y = λy
 
     Evaluates over the interval [0, 1].
     Boundary conditions must be homogenous.
-    
+
     Inputs:
         N: int Discretization intervals
         k: Number of eigenvalues to return, must be less than N-1
@@ -330,7 +339,8 @@ def fdm_sturm_liouville(
 
     # Check boundary conditions
     if BCleft.value != 0 or BCright.value != 0:
-        raise ValueError("Boundary conditions passed to Sturm-Liouville must be homogenous.")
+        raise ValueError(
+            "Boundary conditions passed to Sturm-Liouville must be homogenous.")
 
     dx, grid, A, BCcorr = FDMd2dx2(1, BCleft, BCright, N)
 
@@ -349,21 +359,21 @@ def fdm_sturm_liouville(
     E, V = sparse_spla.eigsh(A, k=k, which="SM")
 
     sorted_idx = np.argsort(np.abs(E))
-    return E[sorted_idx], V[:,sorted_idx], dx, grid, A, BCcorr
+    return E[sorted_idx], V[:, sorted_idx], dx, grid, A, BCcorr
 
 
-### Schrödinger Equation (stationar) solver
+# Schrödinger Equation (stationar) solver
 
 def schrodinger(
-        N: int,
-        k: int,
-        V: function = lambda x: 0,
-    ):
+    N: int,
+    k: int,
+    V: function = lambda x: 0,
+):
     """
     Approximates eigenvalues for ψ'' - V(x)ψ = -Eψ
 
     Evaluates over the interval [0, 1] with Homogenous Dirichlet conditions.
-    
+
     Inputs:
         N: int Discretization intervals
         k: Number of eigenvalues to return, must be less than N-1
@@ -374,10 +384,10 @@ def schrodinger(
         dx: float, grid spacing
         grid: np.array (N,) the computational points
     """
-    
+
     BC0 = Dirichlet(0)
-    p = lambda x: np.ones_like(x)
-    q = lambda x: -1 * V(x) # Negate V before passing to Sturm Liouville
+    def p(x): return np.ones_like(x)
+    def q(x): return -1 * V(x)  # Negate V before passing to Sturm Liouville
 
     E_vals, Psi, dx, grid, _, _ = fdm_sturm_liouville(N, k, BC0, BC0, p, q)
 

@@ -11,6 +11,7 @@ from ivp import *
 from plot import decorate_axis
 from utility import check_literal, ErrorTypes
 
+
 def get_exact_solution(ivp: IVP, ts: t_np.NDArray) -> t_np.NDArray:
     """
     ## Description
@@ -22,19 +23,20 @@ def get_exact_solution(ivp: IVP, ts: t_np.NDArray) -> t_np.NDArray:
     throw a NotImplementedError otherwise.
     :param ts: Grid of timesteps.
     """
-    
+
     return np.array([ivp.exact(t) for t in ts])
 
+
 def run_ivp_methods(
-        fig_ax: tuple[plt.Figure, plt.Axes],
-        Methods: list[type[Solver]] = [ExplicitEuler],
-        ivp: IVP = LTE(0, 1, np.array([2]), np.array([[-1]])),
-        N=100,
-        include_exact=False,
-        no_labels=False,
-        label_rep="",
-        color=None,
-    ):
+    fig_ax: tuple[plt.Figure, plt.Axes],
+    Methods: list[type[Solver]] = [ExplicitEuler],
+    ivp: IVP = LTE(0, 1, np.array([2]), np.array([[-1]])),
+    N=100,
+    include_exact=False,
+    no_labels=False,
+    label_rep="",
+    color=None,
+):
     """
     ## Description
 
@@ -49,7 +51,7 @@ def run_ivp_methods(
                     y0 = [a] (scalar)
         Matrix Case: A = Square Matrix (n x n)
                     y0 = n-vector
-    
+
     For plotting we divide the above into three cases. If the domain is in R1, we plot the
     value `y` by time. If the domain is in R2, then we plot the first component of `y` `y[0]`
     vs the second component `y[1]`. For all cases Rn, n > 2, we simply plot the first component
@@ -72,7 +74,7 @@ def run_ivp_methods(
     """
 
     (fig, ax) = fig_ax
-    y_dim = ivp.y0.shape[0] # Dim of y
+    y_dim = ivp.y0.shape[0]  # Dim of y
 
     # Draw labels for x/y axes
     if y_dim == 1:
@@ -92,39 +94,46 @@ def run_ivp_methods(
             label = label_rep if label_rep else Method.__name__
         if y_dim == 1:
             # Draw time vs y0
-            ax.plot(solver.grid, solver.us, color=color, linestyle="--", alpha=0.5, label=label)
+            ax.plot(solver.grid, solver.us, color=color,
+                    linestyle="--", alpha=0.5, label=label)
         elif y_dim == 2:
             # Draw y0 vs y1
-            ax.plot(solver.us[:,0], solver.us[:,1], color=color, linestyle="--", alpha=1, label=label)
+            ax.plot(solver.us[:, 0], solver.us[:, 1],
+                    color=color, linestyle="--", alpha=1, label=label)
         else:
             # Draw time vs y0
-            ax.plot(solver.grid, solver.us[:,0], color=color, linestyle="--", alpha=0.5, label=label)
+            ax.plot(solver.grid, solver.us[:, 0], color=color,
+                    linestyle="--", alpha=0.5, label=label)
     if include_exact:
         # Rely on the grid from the last solver
         exact_sol = get_exact_solution(ivp=ivp, ts=solver.grid)
         label = None if no_labels else "Exact Solution"
         if y_dim == 1:
             # Draw time vs y0
-            ax.plot(solver.grid, exact_sol, color="gray", alpha=0.7, label=label)
+            ax.plot(solver.grid, exact_sol,
+                    color="gray", alpha=0.7, label=label)
         elif y_dim == 2:
             # Draw y0 vs y1
-            ax.plot(exact_sol[:,0], exact_sol[:,1], color="gray", alpha=0.7, label=label)
+            ax.plot(exact_sol[:, 0], exact_sol[:, 1],
+                    color="gray", alpha=0.7, label=label)
             # Draw a dot at the start point
-            start_x, start_y = exact_sol[0,0], exact_sol[0,1]
+            start_x, start_y = exact_sol[0, 0], exact_sol[0, 1]
             ax.scatter(start_x, start_y, color="gray", s=20, zorder=5)
             ax.text(start_x+0.01, start_y+0.01, "y(t0)")
         else:
             # Draw time vs y0
-            ax.plot(solver.grid, exact_sol[:,0], color="gray", alpha=0.7, label=label)
+            ax.plot(solver.grid, exact_sol[:, 0],
+                    color="gray", alpha=0.7, label=label)
+
 
 def run_mult_ivp_method(
-        fig_ax: tuple[plt.Figure, plt.Axes],
-        Method: type[Solver] = ExplicitEuler,
-        ivps: list[IVP] = [LTE(0, 1, np.array([2]), np.array([[-1]]))],
-        N=100,
-        include_exact=False,
-        label_gen: function = lambda Method, ivp: None
-    ):
+    fig_ax: tuple[plt.Figure, plt.Axes],
+    Method: type[Solver] = ExplicitEuler,
+    ivps: list[IVP] = [LTE(0, 1, np.array([2]), np.array([[-1]]))],
+    N=100,
+    include_exact=False,
+    label_gen: function = lambda Method, ivp: None
+):
     """
     ## Description
 
@@ -133,7 +142,7 @@ def run_mult_ivp_method(
 
     To reduce clutter and noise, no labels are attached and the colors are all chosen to be a single
     one. This works well until the plots begin to intersect or cluster around each other.
-    
+
     :param label_gen: Only new parameter compared to `run_ivp_methods()`. Defined by
     the caller, can create a label name from the method and ivp. Expect syntax of:
 
@@ -153,19 +162,20 @@ def run_mult_ivp_method(
             color="#2b7b9a8f",
         )
 
+
 def run_err_methods_vs_time(
-        fig_ax: tuple[plt.Figure, plt.Axes],
-        Methods: list[type[Solver]] = [ExplicitEuler],
-        ivp: IVP = LTE(0, 1, np.array([2]), np.array([[-1]])),
-        N=100,
-        err_type: ErrorTypes = "absolute",
-        no_labels=False,
-        label_rep="",
-        color=None,
-    ):
+    fig_ax: tuple[plt.Figure, plt.Axes],
+    Methods: list[type[Solver]] = [ExplicitEuler],
+    ivp: IVP = LTE(0, 1, np.array([2]), np.array([[-1]])),
+    N=100,
+    err_type: ErrorTypes = "absolute",
+    no_labels=False,
+    label_rep="",
+    color=None,
+):
     """
     ## Description
-    
+
     Takes a single ivp, and multiple methods, and plots a comparison of the error, either relative 
     or absolute, on a semilogy plot utilizing the `Evaluator` class.
 
@@ -202,7 +212,7 @@ def run_err_methods_vs_time(
 
         # Evaluate vs time
         errs, grid = evaluator.errvstime(N, err_type)
-        
+
         label = None
         if not no_labels:
             label = label_rep if label_rep else Method.__name__
@@ -214,16 +224,18 @@ def run_err_methods_vs_time(
             case _:
                 linestyle = "--"
 
-        ax.semilogy(grid, errs, color=color, linestyle=linestyle, alpha=0.6, label=label)
+        ax.semilogy(grid, errs, color=color,
+                    linestyle=linestyle, alpha=0.6, label=label)
+
 
 def run_err_ivps_vs_time(
-        fig_ax: tuple[plt.Figure, plt.Axes],
-        Method: type[Solver] = ExplicitEuler,
-        ivps: list[IVP] = [LTE(0, 1, np.array([2]), np.array([[-1]]))],
-        N=100,
-        err_type: ErrorTypes = "absolute",
-        label_gen: function = lambda Method, ivp: None
-    ):
+    fig_ax: tuple[plt.Figure, plt.Axes],
+    Method: type[Solver] = ExplicitEuler,
+    ivps: list[IVP] = [LTE(0, 1, np.array([2]), np.array([[-1]]))],
+    N=100,
+    err_type: ErrorTypes = "absolute",
+    label_gen: function = lambda Method, ivp: None
+):
     """
     ## Description
 
@@ -246,19 +258,20 @@ def run_err_ivps_vs_time(
             label_rep=label_gen(Method, ivp)
         )
 
+
 def run_err_methods_vs_h(
-        fig_ax: tuple[plt.Figure, plt.Axes],
-        Methods: list[type[Solver]] = [ExplicitEuler],
-        ivp: IVP = LTE(0, 1, np.array([2]), np.array([[-1]])),
-        Ns=2**np.arange(2, 10), # Discretization on increasing powers of 2
-        err_type: ErrorTypes = "absolute",
-        no_labels=False,
-        label_rep="",
-        color=None,
-    ):
+    fig_ax: tuple[plt.Figure, plt.Axes],
+    Methods: list[type[Solver]] = [ExplicitEuler],
+    ivp: IVP = LTE(0, 1, np.array([2]), np.array([[-1]])),
+    Ns=2**np.arange(2, 10),  # Discretization on increasing powers of 2
+    err_type: ErrorTypes = "absolute",
+    no_labels=False,
+    label_rep="",
+    color=None,
+):
     """
     ## Description
-    
+
     Takes a single ivp, and multiple methods, and plots a comparison of the error, either relative 
     or absolute, on a loglog plot utilizing the `Evaluator` class.
 
@@ -306,17 +319,19 @@ def run_err_methods_vs_h(
                 linestyle = "-"
             case _:
                 linestyle = "--"
-                
-        ax.loglog(grid, errs, color=color, linestyle=linestyle, alpha=0.6, label=label)
+
+        ax.loglog(grid, errs, color=color,
+                  linestyle=linestyle, alpha=0.6, label=label)
+
 
 def run_err_ivps_vs_h(
-        fig_ax: tuple[plt.Figure, plt.Axes],
-        Method: type[Solver] = ExplicitEuler,
-        ivps: list[IVP] = [LTE(0, 1, np.array([2]), np.array([[-1]]))],
-        Ns=2**np.arange(2, 10),
-        err_type: ErrorTypes = "absolute",
-        label_gen: function = lambda Method, ivp: None
-    ):
+    fig_ax: tuple[plt.Figure, plt.Axes],
+    Method: type[Solver] = ExplicitEuler,
+    ivps: list[IVP] = [LTE(0, 1, np.array([2]), np.array([[-1]]))],
+    Ns=2**np.arange(2, 10),
+    err_type: ErrorTypes = "absolute",
+    label_gen: function = lambda Method, ivp: None
+):
     """
     ## Description
 
