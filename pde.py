@@ -18,7 +18,7 @@ class DiffusionSolver(ExplicitEuler):
         super().__init__(ivp, N)
 
     def step(self, tn, un):
-        u_next = un + self.h * self.ivp.f(tn, un)
+        u_next = un + self.dt * self.ivp.f(tn, un)
         return u_next
 
 
@@ -162,7 +162,7 @@ class LaxWendroff(Solver):
 
     def step(self, tn, un):
         a = self.adv_const
-        dt = self.h
+        dt = self.dt
         dx = self.dx
         return lax_wen_update(un, a, dt, dx)
 
@@ -273,7 +273,7 @@ class ViscousBurgersSolver(Solver):
         self.T_dx = T_dx  # Second order toeplitz approx matrix
 
         # Compute reusable LU decomp of LHS
-        dt = self.h
+        dt = self.dt
         A = self.T_dx
         I = sparse_sp.eye(A.shape[0], format="csc")
         # Store (lu, piv) to pass to scipy lu_solve
@@ -286,7 +286,7 @@ class ViscousBurgersSolver(Solver):
 
     def step(self, tn, un):
         dx = self.dx
-        dt = self.h
+        dt = self.dt
 
         # Approx solution for inviscid Burgers
         inv_U = LW(dt, dx, *self._rotate_un(un))

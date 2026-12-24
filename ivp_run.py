@@ -86,7 +86,7 @@ def run_ivp_methods(
 
     # Loop through methods
     for Method in Methods:
-        solver = Method(ivp=ivp, N=N)
+        solver = Method(ivp=ivp, Nt=N)
         solver.integrate()
 
         label = None
