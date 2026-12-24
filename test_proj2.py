@@ -119,6 +119,7 @@ def test_bvp_mixed_dir_neu():
 
     Test that mixed dirichlet (left) neumann (right) conditions can approximate a known function.
     """
+    # TODO Mixed dir/neu fails, plot is incorrect.
 
     y, ypp = y_sin_cos, y_sin_cos_pp
 
@@ -167,6 +168,7 @@ def test_bvp_mixed_dir_neu_convergence():
     Graph 1: Plot error from mixed dir-neu conditions (left/right)
     Graph 2: Plot error from mixed neu-dir conditions (left/right)
     """
+    # TODO Mixed dir/neu fails, errors are consistently terrible.
 
     y, ypp = y_sin_cos, y_sin_cos_pp
 
