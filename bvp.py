@@ -1,19 +1,31 @@
 import numpy as np
+import numpy.typing as np_T
 import scipy.sparse as sparse_sp
 import scipy.sparse.linalg as sparse_spla
 
-# BOUNDARY CONDITIONS
+
+# Type annotations
+
+MatrixLike = np_T.NDArray | sparse_sp.sparray
+
+
+### BOUNDARY CONDITIONS ###
 
 
 class BC():
     """
-    Boundary condition
+    ## Description
+
+    Boundary condition class. Stores a value and some functions to help update the
+    different values needed for the second derivative discretization. For instance,
+    grid offsets off the boundary, and updates to the coefficient matrix `A` and
+    BC correction vector `BCcorr`.
     """
 
-    def __init__(self, value):
+    def __init__(self, value: float):
         self.value = value
 
-    def _check_dir(self, dir):
+    def _check_dir(self, dir: str):
         """Specify the allowed direction literals."""
 
         if dir not in ["left", "right"]:
@@ -21,9 +33,10 @@ class BC():
 
     def get_offset(self):
         """Return in units of `dx` the offset from the boundary node."""
+
         raise NotImplementedError("Expect boundary conditions to modify this")
 
-    def update(self, dx, A, BCcorr, dir):
+    def update(self, dx: float, A: MatrixLike, BCcorr: np_T.NDArray, dir: str):
         """
         Pass dx, A and BCcorr with a direction. The values at the boundary of A and
         BCcorr will be updated by reference, then returned at the end of the function.
@@ -44,7 +57,16 @@ class BC():
         """
         raise NotImplementedError("Expect boundary conditions to modify this")
 
-    def SL_update(self, p, q, dx, grid, A, BCcorr, dir):
+    def SL_update(
+        self,
+        p: function,
+        q: function,
+        dx: float,
+        grid: np_T.NDArray0,
+        A: MatrixLike,
+        BCcorr: np_T.NDArray,
+        dir: str,
+    ):
         """
         Temporary function, similar to regular update but for Sturm Liouville solver.
 
@@ -135,6 +157,7 @@ class Robin(BC):
     Robin boundary condition: `Robin(a, b, 3) --> a*y(x) + b*y'(x) = 3`
     """
 
+    # TODO Not implemented
     def __init__(self, a, b, value):
         super().__init__(value)
         self.a = a
